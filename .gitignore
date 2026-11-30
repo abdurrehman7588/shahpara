@@ -38,3 +38,6 @@ next-env.d.ts
 
 # local Claude Code preview config
 /.claude/
+
+# Personal Instagram data export
+/instagram_data_export/

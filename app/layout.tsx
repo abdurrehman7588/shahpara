@@ -80,7 +80,7 @@ const orgJsonLd = {
   address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
   sameAs: [site.instagram.url, site.facebook.url],
   currenciesAccepted: "PKR",
-  paymentAccepted: "Bank transfer",
+  paymentAccepted: "Bank transfer, Easypaisa, JazzCash",
 };
 
 // Menus and listings refresh from WordPress at most this often (seconds); /api/revalidate refreshes them instantly.

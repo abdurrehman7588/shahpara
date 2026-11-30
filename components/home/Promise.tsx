@@ -18,7 +18,7 @@ export default function Promise() {
   return (
     <section className="container-site py-24 lg:py-36" aria-labelledby="promise-title">
       <div id="promise-title">
-        <SectionHeading number="06" label="The Shahpara promise" title={["Made carefully,", <em key="i" className="italic text-stamp">one order at a time.</em>]} />
+        <SectionHeading number="07" label="The Shahpara promise" title={["Made carefully,", <em key="i" className="italic text-stamp">one order at a time.</em>]} />
       </div>
       <Stagger className="mt-14 grid gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
         {promises.map(({ icon: Icon, title, body }) => (

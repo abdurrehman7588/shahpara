@@ -139,7 +139,9 @@ export function orderReference() {
 }
 
 /** The WhatsApp message the shop receives — mirrors the live store's "order on WhatsApp" format. */
-export function orderMessage(items: CartItem[], customer: Customer, reference: string) {
+export type PaymentSent = { method: string; transaction: string };
+
+export function orderMessage(items: CartItem[], customer: Customer, reference: string, payment?: PaymentSent | null) {
   const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const out: string[] = [`*New order — ${reference}*`, ""];
   items.forEach((item, idx) => {
@@ -161,6 +163,10 @@ export function orderMessage(items: CartItem[], customer: Customer, reference: s
   if (items.some((i) => i.personalisation.some((l) => l.shareOnWhatsApp))) {
     out.push("", "I will share the photos for my order in this chat.");
   }
-  out.push("", "Payment: direct bank transfer — please share account details.");
+  if (payment) {
+    out.push("", `*Payment sent* via ${payment.method}${payment.transaction ? ` — Transaction ID / sender: ${payment.transaction}` : ""}`, "I am attaching the payment screenshot.");
+  } else {
+    out.push("", "Payment: I will transfer to the account shown on the website (bank transfer / Easypaisa / JazzCash).");
+  }
   return out.join("\n");
 }

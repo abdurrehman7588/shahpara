@@ -13,6 +13,9 @@ import { collections, occasions, collectionProducts, coverProduct, homeSections,
 import { getCatalog } from "@/lib/woo";
 import { site } from "@/lib/site";
 import Link from "next/link";
+import ReviewWall from "@/components/reviews/ReviewWall";
+import ReviewsHeading from "@/components/reviews/ReviewsHeading";
+import { reviews } from "@/lib/reviews";
 
 export const revalidate = 300;
 
@@ -121,6 +124,20 @@ export default async function Home() {
         products={eid}
         reverse
       />
+
+      <section className="py-24 lg:py-32" aria-labelledby="reviews-title">
+        <div className="container-site">
+          <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <ReviewsHeading id="reviews-title" number="06" />
+            <Reveal delay={0.15}>
+              <Link href="/reviews" className="link-underline text-sm font-semibold">
+                Read all {reviews.length} reviews
+              </Link>
+            </Reveal>
+          </div>
+          <ReviewWall reviews={reviews.slice(0, 12)} layout="rail" />
+        </div>
+      </section>
 
       <Promise />
       <StudioGallery images={gallery} />

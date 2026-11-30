@@ -2,26 +2,28 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, Landmark, MessageCircle } from "lucide-react";
+import { Check, CheckCircle2, Copy, Landmark, MessageCircle, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "@/components/providers/StoreProvider";
 import CartLines from "@/components/cart/CartLines";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/shop/PageHeader";
-import { orderMessage, orderReference, type Customer, type CartItem } from "@/lib/order";
-import { deliveryNotes, formatPrice, site, whatsappLink } from "@/lib/site";
+import { orderMessage, orderReference, type Customer, type CartItem, type PaymentSent } from "@/lib/order";
+import { deliveryNotes, formatPrice, paymentAccounts, whatsappLink } from "@/lib/site";
 import { EASE } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
 const empty: Customer = { name: "", phone: "", email: "", address: "", city: "Lahore", notes: "", sendToRecipient: false, recipientName: "", recipientPhone: "", recipientAddress: "" };
 const DRAFT_KEY = "shahpara:checkout:v1";
 
-type Placed = { reference: string; items: CartItem[]; total: number; link: string };
+/** An order that has been placed. orderId/orderKey are set when it was saved in WooCommerce. */
+type Placed = { reference: string; items: CartItem[]; total: number; customer: Customer; orderId?: number; orderKey?: string };
+const PLACED_KEY = "shahpara:placed:v1";
 
 /**
- * Checkout collects the customer's details and sends the complete order to Shahpara on
- * WhatsApp — the same channel the live store uses to confirm orders — with payment by
- * direct bank transfer (the live store's only payment method).
+ * Checkout: the customer's details → the order is saved in WooCommerce ("On hold") → a payment
+ * screen with Shahpara's bank / Easypaisa / JazzCash details → "I've sent the payment" adds a
+ * note to the order and opens WhatsApp (with the full order) to send the payment screenshot.
  */
 export default function CheckoutView() {
   const { items, subtotal, ready, clear } = useStore();
@@ -31,6 +33,14 @@ export default function CheckoutView() {
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    try {
+      const p = sessionStorage.getItem(PLACED_KEY);
+      if (p) setPlaced(JSON.parse(p));
+    } catch {
+      /* ignore */
+    }
+  }, []);
   useEffect(() => {
     try {
       const d = localStorage.getItem(DRAFT_KEY);
@@ -73,37 +83,31 @@ export default function CheckoutView() {
     ev.preventDefault();
     if (submitting || !validate() || !agreed) return;
     setSubmitting(true);
-    // Open the WhatsApp tab now, while we still have the click; it is pointed at the message below.
-    const tab = window.open("", "_blank");
-    if (tab) tab.opener = null;
 
-    let reference = orderReference();
-    let lines = items;
-    // Save the order in WooCommerce first so its order number goes into the WhatsApp message.
-    // If that fails for any reason, the customer can still order on WhatsApp as before.
+    let next: Placed = { reference: orderReference(), items, total: subtotal, customer: c };
+    // Save the order in WooCommerce. If that fails, the customer can still pay and send the
+    // full order on WhatsApp from the next screen, as before.
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, customer: c, reference }),
+        body: JSON.stringify({ items, customer: c, reference: next.reference }),
         signal: AbortSignal.timeout(25_000),
       });
       if (res.ok) {
-        const data: { orderNumber: string; unitPrices: number[] } = await res.json();
-        reference = `#${data.orderNumber}`;
-        lines = items.map((item, i) => ({ ...item, unitPrice: data.unitPrices[i] ?? item.unitPrice }));
+        const data: { orderId: number; orderKey: string; orderNumber: string; unitPrices: number[] } = await res.json();
+        const lines = items.map((item, i) => ({ ...item, unitPrice: data.unitPrices[i] ?? item.unitPrice }));
+        next = { ...next, reference: `#${data.orderNumber}`, items: lines, total: lines.reduce((t, i) => t + i.unitPrice * i.quantity, 0), orderId: data.orderId, orderKey: data.orderKey };
       }
     } catch {
       /* fall back to WhatsApp only */
     }
 
-    const total = lines.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
-    const link = whatsappLink(orderMessage(lines, c, reference));
-    setPlaced({ reference, items: lines, total, link });
-    if (tab) tab.location.href = link;
+    setPlaced(next);
     setSubmitting(false);
     clear();
     try {
+      sessionStorage.setItem(PLACED_KEY, JSON.stringify(next));
       localStorage.removeItem(DRAFT_KEY);
     } catch {
       /* ignore */
@@ -111,7 +115,7 @@ export default function CheckoutView() {
     window.scrollTo({ top: 0 });
   };
 
-  if (placed) return <Confirmation placed={placed} name={c.name} />;
+  if (placed) return <PaymentFlow placed={placed} />;
 
   return (
     <section className="container-site pb-28 pt-8 sm:pt-12">
@@ -174,8 +178,8 @@ export default function CheckoutView() {
               <div className="flex gap-4 rounded-sm border border-ink/15 p-5">
                 <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-turmeric" strokeWidth={1.5} aria-hidden />
                 <div className="text-sm">
-                  <p className="font-semibold">Direct bank transfer</p>
-                  <p className="mt-1 text-ink-soft">Once we confirm your order on WhatsApp, we’ll share our account details for the transfer.</p>
+                  <p className="font-semibold">Bank transfer, Easypaisa or JazzCash</p>
+                  <p className="mt-1 text-ink-soft">After you place your order, we’ll show the account details. Send the payment, then tap “I’ve sent the payment” and share the screenshot on WhatsApp.</p>
                 </div>
               </div>
             </Step>
@@ -214,9 +218,9 @@ export default function CheckoutView() {
               </label>
 
               <button type="submit" disabled={submitting || !agreed || !ready || items.length === 0} aria-busy={submitting} className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-stamp text-sm font-semibold text-paper-bright transition-colors hover:bg-stamp-deep disabled:cursor-not-allowed disabled:opacity-45">
-                <MessageCircle className="h-4 w-4" /> {submitting ? "Placing your order…" : "Place order on WhatsApp"}
+                <Landmark className="h-4 w-4" /> {submitting ? "Placing your order…" : "Place order"}
               </button>
-              <p className="mt-3 text-center text-xs text-ink-mute">Opens WhatsApp with your full order, ready to send to {site.whatsappDisplay}.</p>
+              <p className="mt-3 text-center text-xs text-ink-mute">Next: the payment details for your order.</p>
             </div>
           </aside>
         </form>
@@ -253,33 +257,162 @@ function Field({ id, label, value, onChange, error, required, className, ...rest
   );
 }
 
-function Confirmation({ placed, name }: { placed: Placed; name: string }) {
+/** After the order is placed: payment details, then a confirmation once the customer has paid. */
+function PaymentFlow({ placed }: { placed: Placed }) {
+  const [method, setMethod] = useState(paymentAccounts[0]?.method ?? "Bank transfer");
+  const [transaction, setTransaction] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState<null | { link: string }>(null);
+  const firstName = placed.customer.name.split(" ")[0];
+
+  const finish = () => {
+    try {
+      sessionStorage.removeItem(PLACED_KEY);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const paymentSent = async () => {
+    if (sending) return;
+    setSending(true);
+    // Open WhatsApp's tab while we still have the tap, then point it at the message.
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    const payment: PaymentSent = { method, transaction: transaction.trim() };
+    if (placed.orderId && placed.orderKey) {
+      try {
+        await fetch("/api/orders/payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: placed.orderId, orderKey: placed.orderKey, ...payment }),
+          signal: AbortSignal.timeout(20_000),
+        });
+      } catch {
+        /* the WhatsApp message still tells the shop */
+      }
+    }
+    const link = whatsappLink(orderMessage(placed.items, placed.customer, placed.reference, payment));
+    if (tab) tab.location.href = link;
+    setDone({ link });
+    setSending(false);
+    finish();
+    window.scrollTo({ top: 0 });
+  };
+
+  if (done) {
+    return (
+      <section className="container-site flex min-h-[70vh] flex-col items-center justify-center py-24 text-center">
+        <motion.div initial={{ scale: 0.6, opacity: 0, rotate: -12 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
+          <CheckCircle2 className="h-14 w-14 text-stamp" strokeWidth={1.2} />
+        </motion.div>
+        <p className="label mt-8">Order {placed.reference} · {formatPrice(placed.total)}</p>
+        <h1 className="mt-4 text-display-md">Thank you{firstName ? `, ${firstName}` : ""} — your order is confirmed.</h1>
+        <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
+          WhatsApp has opened with your order. <strong className="font-semibold text-ink">Attach your payment screenshot and press send.</strong> We’ll verify the payment and start making your order.
+        </p>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <a href={done.link} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-stamp px-8 text-sm font-semibold text-paper-bright hover:bg-stamp-deep">
+            <MessageCircle className="h-4 w-4" /> WhatsApp didn’t open? Send it here
+          </a>
+          <ButtonLink href="/shop" variant="outline" arrow={false}>
+            Keep browsing
+          </ButtonLink>
+        </div>
+        <ul className="mt-12 max-w-md space-y-1 text-xs text-ink-mute">
+          {deliveryNotes.slice(0, 2).map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  const payLater = whatsappLink(orderMessage(placed.items, placed.customer, placed.reference));
   return (
-    <section className="container-site flex min-h-[70vh] flex-col items-center justify-center py-24 text-center">
-      <motion.div initial={{ scale: 0.6, opacity: 0, rotate: -12 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>
-        <CheckCircle2 className="h-14 w-14 text-stamp" strokeWidth={1.2} />
-      </motion.div>
-      <p className="label mt-8">Order {placed.reference}</p>
-      <h1 className="mt-4 text-display-md">Thank you{name ? `, ${name.split(" ")[0]}` : ""}.</h1>
-      <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
-        WhatsApp has opened with your full order. <strong className="font-semibold text-ink">Press send</strong> so it reaches us — we’ll reply to confirm the details and share bank-transfer information.
-      </p>
-      <p className="mt-3 text-sm text-ink-mute">
-        Total {formatPrice(placed.total)} · {placed.items.reduce((n, i) => n + i.quantity, 0)} item(s)
-      </p>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <a href={placed.link} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-stamp px-8 text-sm font-semibold text-paper-bright hover:bg-stamp-deep">
-          <MessageCircle className="h-4 w-4" /> WhatsApp didn’t open? Send it here
-        </a>
-        <ButtonLink href="/shop" variant="outline" arrow={false}>
-          Keep browsing
-        </ButtonLink>
+    <section className="container-site pb-28 pt-8 sm:pt-12">
+      <Breadcrumbs crumbs={[{ label: "Checkout" }, { label: "Payment" }]} />
+      <div className="mx-auto mt-8 max-w-2xl">
+        <p className="label text-turmeric-text">Order {placed.reference} {placed.orderId ? "· saved" : ""}</p>
+        <h1 className="mt-3 text-display-md">Complete your payment</h1>
+        <div className="mt-6 flex items-baseline justify-between gap-4 border-y border-ink/10 py-5">
+          <span className="text-ink-soft">Amount to send</span>
+          <span className="font-display text-3xl tabular-nums sm:text-4xl">{formatPrice(placed.total)}</span>
+        </div>
+        <p className="mt-3 text-xs text-ink-mute">Delivery outside Lahore is charged separately at delivery.</p>
+
+        <p className="mt-8 text-sm font-semibold">Send it to any one of these accounts:</p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {paymentAccounts.map((a) => {
+            const selected = method === a.method;
+            const Icon = a.method.toLowerCase().includes("bank") ? Landmark : Smartphone;
+            return (
+              <li key={a.method}>
+                <label className={cn("block cursor-pointer rounded-md border p-5 transition-colors", selected ? "border-stamp bg-paper-deep/60" : "border-ink/15 hover:border-ink/30")}>
+                  <span className="flex items-center gap-3">
+                    <input type="radio" name="pay-method" checked={selected} onChange={() => setMethod(a.method)} className="h-4 w-4 accent-stamp" />
+                    <Icon className="h-4 w-4 text-turmeric" strokeWidth={1.5} aria-hidden />
+                    <span className="font-semibold">{a.method}</span>
+                  </span>
+                  <dl className="mt-4 space-y-2 text-sm">
+                    <Detail label={a.method.toLowerCase().includes("bank") ? "Bank" : "Service"} value={a.provider} />
+                    <Detail label="Account title" value={a.title} copy />
+                    <Detail label={a.numberLabel} value={a.number} copy mono />
+                  </dl>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 rounded-sm bg-paper-deep px-4 py-3 text-sm text-ink-soft">
+          Please write <strong className="font-semibold text-ink">{placed.reference}</strong> in the payment description, if your app allows it.
+        </p>
+
+        <div className="mt-8">
+          <label htmlFor="pay-txn" className="field-label">
+            Transaction ID or sender’s name (optional)
+          </label>
+          <input id="pay-txn" value={transaction} onChange={(e) => setTransaction(e.target.value)} maxLength={80} className="field" placeholder="e.g. TID 1234567890 or the name on the account" autoComplete="off" />
+        </div>
+
+        <button type="button" onClick={paymentSent} disabled={sending} aria-busy={sending} className="mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-stamp text-sm font-semibold text-paper-bright transition-colors hover:bg-stamp-deep disabled:opacity-60">
+          <Check className="h-4 w-4" /> {sending ? "Confirming…" : "I’ve sent the payment"}
+        </button>
+        <p className="mt-3 text-center text-xs text-ink-mute">Opens WhatsApp so you can send us the payment screenshot.</p>
+        <p className="mt-6 text-center text-sm">
+          <a href={payLater} target="_blank" rel="noopener noreferrer" onClick={finish} className="link-underline text-ink-soft">
+            I’ll pay later — send my order on WhatsApp
+          </a>
+        </p>
       </div>
-      <ul className="mt-12 max-w-md space-y-1 text-xs text-ink-mute">
-        {deliveryNotes.slice(0, 2).map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
     </section>
+  );
+}
+
+function Detail({ label, value, copy, mono }: { label: string; value: string; copy?: boolean; mono?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const doCopy = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable: the value is still selectable */
+    }
+  };
+  return (
+    // Long numbers go on their own line so they are never cut off on a phone.
+    <div className={cn("flex gap-x-3 gap-y-1", mono ? "flex-col" : "items-center justify-between")}>
+      <dt className="whitespace-nowrap text-ink-mute">{label}</dt>
+      <dd className={cn("flex min-w-0 items-center gap-2", mono && "justify-between")}>
+        <span className={cn("font-semibold text-ink", mono ? "break-all text-base tabular-nums tracking-wide" : "truncate")}>{value}</span>
+        {copy && (
+          <button type="button" onClick={doCopy} className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-ink/15 text-ink-soft hover:border-stamp hover:text-stamp" aria-label={copied ? `${label} copied` : `Copy ${label}`}>
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          </button>
+        )}
+      </dd>
+    </div>
   );
 }

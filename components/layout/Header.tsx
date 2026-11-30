@@ -18,6 +18,7 @@ type MegaKey = "shop" | "occasions" | null;
 const primary = [
   { key: "shop" as const, label: "Shop", href: "/shop" },
   { key: "occasions" as const, label: "Occasions", href: "/occasions" },
+  { key: null, label: "Reviews", href: "/reviews" },
   { key: null, label: "Our story", href: "/about-us" },
   { key: null, label: "Contact", href: "/contact-us" },
 ];
@@ -342,6 +343,7 @@ function MobileMenu({ open, onClose, menu }: { open: boolean; onClose: () => voi
               );
             })}
             {[
+              { href: "/reviews", label: "Reviews" },
               { href: "/about-us", label: "Our story" },
               { href: "/contact-us", label: "Contact" },
               { href: "/wishlist", label: "Saved pieces" },

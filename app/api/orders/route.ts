@@ -122,7 +122,7 @@ export async function POST(req: Request) {
   const order = {
     status: "on-hold",
     payment_method: "bacs",
-    payment_method_title: "Direct bank transfer",
+    payment_method_title: "Bank transfer / Easypaisa / JazzCash",
     set_paid: false,
     customer_note: customer.notes,
     billing,
@@ -148,7 +148,7 @@ export async function POST(req: Request) {
       console.error("[orders] WooCommerce rejected the order:", res.status, data?.code, data?.message);
       return NextResponse.json({ error: "woocommerce-error" }, { status: 502 });
     }
-    return NextResponse.json({ orderNumber: String(data.number ?? data.id), total: Number(data.total), unitPrices });
+    return NextResponse.json({ orderId: data.id, orderKey: data.order_key, orderNumber: String(data.number ?? data.id), total: Number(data.total), unitPrices });
   } catch (err) {
     console.error("[orders] WooCommerce unreachable:", (err as Error).message);
     return NextResponse.json({ error: "woocommerce-unreachable" }, { status: 502 });

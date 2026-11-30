@@ -107,7 +107,7 @@ export default function ProductGallery({ images, name }: { images: ProductImage[
   );
 }
 
-function Lightbox({ open, onClose, src, alt, onPrev, onNext }: { open: boolean; onClose: () => void; src: string; alt: string; onPrev?: () => void; onNext?: () => void }) {
+export function Lightbox({ open, onClose, src, alt, onPrev, onNext }: { open: boolean; onClose: () => void; src: string; alt: string; onPrev?: () => void; onNext?: () => void }) {
   const [mounted, setMounted] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => setMounted(true), []);

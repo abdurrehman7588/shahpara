@@ -61,6 +61,7 @@ export default function Footer() {
             links={[
               { href: "/shop", label: "Shop all" },
               { href: "/about-us", label: "Our story" },
+              { href: "/reviews", label: "Customer reviews" },
               { href: "/about-us#terms", label: "Ordering & terms" },
               { href: "/contact-us", label: "Contact" },
               { href: "/cart", label: "Cart" },
@@ -72,11 +73,11 @@ export default function Footer() {
 
         <div className="flex flex-col gap-3 border-t border-paper/15 pt-6 text-xs text-paper/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Shahpara. Made by hand in {site.city}.</p>
-          <p>Payment by direct bank transfer · Orders confirmed on WhatsApp or email</p>
+          <p>Pay by bank transfer, Easypaisa or JazzCash · Orders confirmed on WhatsApp</p>
         </div>
       </div>
-      <p aria-hidden className="pointer-events-none select-none whitespace-nowrap text-center font-display text-[22vw] italic leading-[0.75] text-paper/[0.04]">
-        Shahpara
+      <p aria-hidden lang="ur" dir="rtl" className="pointer-events-none select-none whitespace-nowrap pb-4 text-center font-urdu text-[15vw] leading-[1.75] text-paper/[0.09]">
+        شہ پارہ
       </p>
     </footer>
   );

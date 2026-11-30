@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 export type Crumb = { href?: string; label: string };
 
 /** Listing-page masthead: breadcrumbs, Urdu line, large title, intro, optional photograph. */
-export default function PageHeader({ crumbs, label, urdu, title, intro, image, imageAlt, count }: { crumbs: Crumb[]; label?: string; urdu?: string; title: React.ReactNode[]; intro?: string; image?: string; imageAlt?: string; count?: number }) {
+export default function PageHeader({ crumbs, label, urdu, title, intro, image, imageAlt, count, countLabel = "pieces" }: { crumbs: Crumb[]; label?: string; urdu?: string; title: React.ReactNode[]; intro?: string; image?: string; imageAlt?: string; count?: number; countLabel?: string }) {
   return (
     <header className="container-site pb-14 pt-8 sm:pt-12 lg:pb-20">
       <Breadcrumbs crumbs={crumbs} />
@@ -20,7 +20,7 @@ export default function PageHeader({ crumbs, label, urdu, title, intro, image, i
               {count !== undefined && (
                 <>
                   <span className="h-px w-8 bg-ink/30" aria-hidden />
-                  <span className="label tabular-nums">{count} pieces</span>
+                  <span className="label tabular-nums">{count} {countLabel}</span>
                 </>
               )}
             </Reveal>

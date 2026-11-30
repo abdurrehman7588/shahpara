@@ -31,11 +31,21 @@ export const site = {
  */
 export const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 
+/**
+ * Where customers send payment, as provided by Shahpara. Shown on the payment step after an
+ * order is placed. Change them here if the shop's accounts change.
+ */
+export type PaymentAccount = { method: string; provider: string; title: string; number: string; numberLabel: string };
+export const paymentAccounts: PaymentAccount[] = [
+  { method: "Bank transfer", provider: "HabibMetro Bank", title: "SHAHPARA", number: "6998229301714269518", numberLabel: "Account number" },
+  { method: "Easypaisa / JazzCash", provider: "Easypaisa or JazzCash", title: "Fatima Rafiq", number: "03314544078", numberLabel: "Mobile account" },
+];
+
 export const deliveryNotes = [
   "Every order is confirmed with you by text or email before we begin.",
   "Orders arrive in 4–5 working days.",
   "Extra delivery charges apply outside Lahore, depending on size and weight; the receipt is shared at delivery.",
-  "Payment is by direct bank transfer — account details are shared when your order is confirmed.",
+  "Pay by bank transfer (HabibMetro) or Easypaisa / JazzCash — the account details appear as soon as you place your order.",
 ];
 
 export const terms = [
