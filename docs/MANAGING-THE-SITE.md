@@ -30,7 +30,7 @@ Products you never sorted stay newest-first.
 
 | Homepage section | How to choose what shows |
 | --- | --- |
-| **Signature pieces** rail | Click the ★ star next to a product in *Products → All Products* (Featured) |
+| **Best sellers** rail | Click the ★ star next to a product in *Products → All Products* (Featured) |
 | **Wedding & Nikkah** spotlight (4 products) | Add the product tag `home-wedding` |
 | **Eid** spotlight (4 products) | Add the product tag `home-eid` |
 | **From the studio** photo gallery (up to 8) | Add the product tag `home-gallery` |
