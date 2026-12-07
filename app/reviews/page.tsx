@@ -4,12 +4,13 @@ import ReviewsHeading from "@/components/reviews/ReviewsHeading";
 import ReviewWall from "@/components/reviews/ReviewWall";
 import { reviews } from "@/lib/reviews";
 import { site } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Customer reviews",
   description: "Messages from Shahpara customers about their handmade and personalised gifts — Nikkah cards, Eidi, Mother's Day postcards, bouquets and more.",
-  alternates: { canonical: "/reviews" },
-};
+  path: "/reviews",
+});
 
 export default function ReviewsPage() {
   return (

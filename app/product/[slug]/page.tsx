@@ -12,7 +12,8 @@ import Price from "@/components/ui/Price";
 import { displayPrice, productNotes, type Catalog, type Product } from "@/lib/catalog";
 import { collections, collectionProducts, occasions } from "@/lib/collections";
 import { getCatalog, withLiveAddons } from "@/lib/woo";
-import { deliveryNotes, site, terms } from "@/lib/site";
+import { DELIVERY_FEE, deliveryNotes, site, terms } from "@/lib/site";
+import { clip, jsonLd as ldJson, pageMeta, ORGANIZATION_ID } from "@/lib/seo";
 
 // Product pages are rendered on first visit and then cached (refreshed every few minutes,
 // or instantly via /api/revalidate). Not pre-rendering them all at build time keeps
@@ -24,19 +25,29 @@ export function generateStaticParams() {
   return [];
 }
 
-function summary(p: Product) {
-  return (p.description.join(" ") || `${p.name} — handmade and personalised by Shahpara in Lahore.`).slice(0, 158);
+/** The product's own description as one plain paragraph (the store's wording, never invented). */
+function fullText(p: Product) {
+  return p.description.join(" ").replace(/\s+/g, " ").trim() || `${p.name} — handmade and personalised by Shahpara in Lahore.`;
+}
+
+/** The curated collection a product belongs to, used for breadcrumbs and the page title. */
+function homeCollection(cat: Catalog, p: Product) {
+  return collections.find((c) => collectionProducts(cat, c.slug).some((x) => x.slug === p.slug));
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const p = (await getCatalog()).getProduct(params.slug);
+  const cat = await getCatalog();
+  const p = cat.getProduct(params.slug);
   if (!p) return {};
-  return {
-    title: p.name,
-    description: summary(p),
-    alternates: { canonical: `/product/${encodeURIComponent(p.slug)}` },
-    openGraph: { title: `${p.name} · Shahpara`, description: summary(p), images: p.images.slice(0, 1).map((i) => ({ url: i.src, alt: p.name })) },
-  };
+  const home = homeCollection(cat, p);
+  return pageMeta({
+    // e.g. "Name Board — Home decor · Shahpara": the product, then what kind of thing it is.
+    title: home ? `${p.name} — ${home.title}` : `${p.name} — handmade & personalised`,
+    description: fullText(p),
+    path: `/product/${encodeURIComponent(p.slug)}`,
+    image: p.images[0]?.src,
+    imageAlt: `${p.name} by Shahpara`,
+  });
 }
 
 function related(cat: Catalog, p: Product) {
@@ -53,23 +64,41 @@ export default async function ProductPage({ params }: { params: { slug: string }
   if (!listed) notFound();
   const product = await withLiveAddons(listed);
 
-  const home = collections.find((c) => collectionProducts(cat, c.slug).some((x) => x.slug === product.slug));
+  const home = homeCollection(cat, product);
   const notes = productNotes(product);
   const rel = related(cat, product).map((p) => cat.toCard(p));
   const { price } = displayPrice(product);
 
+  const pageUrl = `${site.url}/product/${encodeURIComponent(product.slug)}`;
+  const availability = product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+  // Shared by every kind of offer: who sells it, its condition, and the flat delivery charge within Pakistan.
+  const offerCommon = {
+    priceCurrency: "PKR",
+    availability,
+    url: pageUrl,
+    itemCondition: "https://schema.org/NewCondition",
+    seller: { "@type": "Organization", "@id": ORGANIZATION_ID, name: site.name },
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: DELIVERY_FEE, currency: "PKR" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
+    },
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${pageUrl}#product`,
     name: product.name,
-    description: summary(product),
+    description: clip(fullText(product), 5000),
     image: product.images.map((i) => i.src),
-    url: `${site.url}/product/${encodeURIComponent(product.slug)}`,
-    brand: { "@type": "Brand", name: "Shahpara" },
+    url: pageUrl,
+    // The SKU set in WooCommerce; products without one are identified by their WooCommerce ID.
+    sku: product.sku ?? String(product.id),
+    brand: { "@type": "Brand", name: site.name },
     category: product.categories.map((c) => cat.categoryLabel(c)).join(", ") || undefined,
     offers: product.priceRange
-      ? { "@type": "AggregateOffer", priceCurrency: "PKR", lowPrice: product.priceRange.min, highPrice: product.priceRange.max, offerCount: product.variations.length, availability: "https://schema.org/InStock" }
-      : { "@type": "Offer", priceCurrency: "PKR", price: product.price, availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url: `${site.url}/product/${encodeURIComponent(product.slug)}`, seller: { "@type": "Organization", name: "Shahpara" } },
+      ? { "@type": "AggregateOffer", ...offerCommon, lowPrice: product.priceRange.min, highPrice: product.priceRange.max, offerCount: Math.max(product.variations.length, 1) }
+      : { "@type": "Offer", ...offerCommon, price: product.price },
   };
 
   return (
@@ -78,14 +107,16 @@ export default async function ProductPage({ params }: { params: { slug: string }
         <Breadcrumbs crumbs={[{ href: "/shop", label: "Shop" }, ...(home ? [{ href: `/collections/${home.slug}`, label: home.title }] : []), { label: product.name }]} />
       </div>
 
-      <section className="container-site grid gap-10 pb-20 pt-8 lg:grid-cols-12 lg:gap-14 lg:pb-28">
-        <div className="lg:col-span-7">
+      <article className="container-site grid gap-10 pb-20 pt-8 lg:grid-cols-12 lg:gap-14 lg:pb-28">
+        {/* min-w-0: without it the row of thumbnails (which scrolls sideways) would stretch this column,
+            and the whole page, wider than a phone screen on products with six or more photos. */}
+        <div className="min-w-0 lg:col-span-7">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
             <ProductGallery images={product.images} name={product.name} />
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <Reveal>
             {home && (
               <Link href={`/collections/${home.slug}`} className="label link-underline text-turmeric-text">
@@ -161,7 +192,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             </Details>
           </div>
         </div>
-      </section>
+      </article>
 
       {rel.length > 0 && (
         <section className="border-t border-ink/10 bg-paper-deep/50 py-20 lg:py-28" aria-labelledby="related-title">
@@ -189,21 +220,21 @@ export default async function ProductPage({ params }: { params: { slug: string }
       )}
 
       <MobilePurchaseBar name={product.name} price={price} from={!!product.priceRange} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(jsonLd)} />
     </>
   );
 }
 
 function Details({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group py-5 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg">
+    <details className="group [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-5 font-display text-lg">
         {title}
         <span className="text-xl font-light transition-transform duration-300 group-open:rotate-45" aria-hidden>
           +
         </span>
       </summary>
-      <div className="pt-4 text-sm leading-relaxed text-ink-soft">{children}</div>
+      <div className="-mt-1 pb-5 text-sm leading-relaxed text-ink-soft">{children}</div>
     </details>
   );
 }

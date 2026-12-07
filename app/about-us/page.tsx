@@ -8,12 +8,13 @@ import { PostmarkLines, StampStar } from "@/components/ui/Ornaments";
 import { collections, coverProduct } from "@/lib/collections";
 import { getCatalog } from "@/lib/woo";
 import { site, terms } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Our story",
+export const metadata: Metadata = pageMeta({
+  title: "Our story — handmade gifts from Lahore",
   description: "Shahpara — a Persian word for a masterpiece. Handmade, personalised gifts from Lahore, reviving the tradition of sending tokens of love.",
-  alternates: { canonical: "/about-us" },
-};
+  path: "/about-us",
+});
 
 export const revalidate = 300;
 

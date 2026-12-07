@@ -58,6 +58,18 @@ from their categories. To add any other product, give it a tag:
 | Father's Day & for him | `occasion-for-him` |
 | Birthdays & celebrations | `occasion-birthdays` |
 
+## Being found on Google
+
+The site builds its Google listing and WhatsApp link previews from what you enter in WordPress, so three small habits help:
+
+| To… | In wp-admin |
+| --- | --- |
+| Give a product a clear search result | Write the first sentence of the **description** as a plain summary of what it is — that sentence is what Google and WhatsApp show |
+| Describe a photo for Google Images | **Media** → open the photo → fill in **Alternative Text** (e.g. “Acrylic name board with Urdu calligraphy”). If left empty, the product name is used |
+| Give a product a stock code | Product → **Inventory** → **SKU**. Optional: if left empty, the site uses the product's WooCommerce number |
+
+Keep a product's web address (its **slug**) the same once it is published — changing it breaks links people have already shared.
+
 ## Orders
 
 Every checkout on the new site is saved in **WooCommerce → Orders** as *On hold — awaiting bank transfer*

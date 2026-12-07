@@ -102,7 +102,7 @@ export default function Header({ menu }: { menu: MenuData }) {
           {/* Logo */}
           <Link href="/" className="group flex items-center gap-3 max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2" aria-label="Shahpara — home">
             <span className="relative h-10 w-10 shrink-0 transition-transform duration-700 ease-paper group-hover:-rotate-6">
-              <Image src={site.logo} alt="" fill sizes="40px" className="object-contain" priority />
+              <Image src={site.logo} alt="" fill sizes="40px" className="object-contain" loading="eager" />
             </span>
             <span className="hidden flex-col leading-none sm:flex">
               <span className="font-display text-xl italic tracking-tight">Shahpara</span>
@@ -414,7 +414,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                 id="site-search"
                 type="search"
                 placeholder="Search Nikkah, Eidi, name board…"
-                className="w-full bg-transparent font-display text-2xl placeholder:text-ink-mute/60 focus:outline-none sm:text-4xl"
+                className="w-full min-w-0 text-ellipsis bg-transparent font-display text-xl placeholder:text-ink-mute/60 focus:outline-none sm:text-4xl"
                 autoComplete="off"
               />
               <button type="button" onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center" aria-label="Close search">

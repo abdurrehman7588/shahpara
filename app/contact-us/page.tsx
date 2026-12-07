@@ -6,12 +6,13 @@ import ContactForm from "@/components/contact/ContactForm";
 import InstagramIcon from "@/components/ui/InstagramIcon";
 import { PostmarkLines } from "@/components/ui/Ornaments";
 import { site } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata: Metadata = pageMeta({
+  title: "Contact us — WhatsApp, email & Instagram",
   description: "Get in touch with Shahpara on WhatsApp, email or Instagram about custom orders, Nikkah papers, Eidi and personalised gifts.",
-  alternates: { canonical: "/contact-us" },
-};
+  path: "/contact-us",
+});
 
 const channels = [
   { icon: MessageCircle, label: "WhatsApp", value: site.whatsappDisplay, href: `https://wa.me/${site.whatsapp}`, note: "Fastest for orders and questions" },
@@ -43,7 +44,7 @@ export default function ContactPage() {
                   </span>
                   <span className="min-w-0">
                     <span className="label block">{label}</span>
-                    <span className="mt-1 block truncate font-display text-xl transition-colors group-hover:text-stamp">{value}</span>
+                    <span className="mt-1 block font-display text-xl transition-colors [overflow-wrap:anywhere] group-hover:text-stamp">{value}</span>
                     <span className="block text-xs text-ink-mute">{note}</span>
                   </span>
                 </a>

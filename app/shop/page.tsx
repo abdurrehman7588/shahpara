@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import PageHeader from "@/components/shop/PageHeader";
 import ProductBrowser from "@/components/shop/ProductBrowser";
 import { getCatalog } from "@/lib/woo";
 import { buildFilterGroups } from "@/lib/filters";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Shop all handmade & personalised gifts",
   description: "Browse every Shahpara piece — Nikkah papers, cards, name boards, Eidi, frames, bouquets and personalised keepsakes, made by hand in Lahore.",
-  alternates: { canonical: "/shop" },
-};
+  path: "/shop",
+});
 
-export default async function ShopPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
-  // Old WooCommerce-style links (/shop?category=card) go to the matching category page.
-  if (searchParams.category) redirect(`/product-category/${encodeURIComponent(searchParams.category)}`);
+// Cached like every other listing. This page must not read the query string on the server: doing so
+// would render it afresh for every visitor. Filters and search are applied in the browser, and old
+// WooCommerce links (/shop?category=card) are redirected in next.config.mjs.
+export const revalidate = 300;
 
+export default async function ShopPage() {
   const cat = await getCatalog();
   const { products } = cat;
   return (
@@ -29,9 +30,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Record<
         count={products.length}
       />
       <section className="container-site pb-28">
-        <Suspense>
-          <ProductBrowser products={products.map((p) => cat.toCard(p))} groups={buildFilterGroups(cat, products)} />
-        </Suspense>
+        <ProductBrowser products={products.map((p) => cat.toCard(p))} groups={buildFilterGroups(cat, products)} />
       </section>
     </>
   );

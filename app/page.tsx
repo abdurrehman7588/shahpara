@@ -16,6 +16,52 @@ import Link from "next/link";
 import ReviewWall from "@/components/reviews/ReviewWall";
 import ReviewsHeading from "@/components/reviews/ReviewsHeading";
 import { reviews } from "@/lib/reviews";
+import { jsonLd, pageMeta, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Shahpara — Handmade & personalised gifts from Lahore",
+  absoluteTitle: true,
+  description: site.description,
+  path: "/",
+});
+
+// Who Shahpara is, and the site's own search — read by Google for the brand panel and site name.
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["Organization", "OnlineStore"],
+      "@id": ORGANIZATION_ID,
+      name: site.name,
+      alternateName: site.urduName,
+      url: site.url,
+      logo: site.logo,
+      image: site.heroImages[0],
+      description: site.description,
+      slogan: site.tagline,
+      email: site.email,
+      telephone: `+${site.whatsapp}`,
+      address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
+      contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: `+${site.whatsapp}`, email: site.email, areaServed: "PK", availableLanguage: ["en", "ur"] },
+      sameAs: [site.instagram.url, site.facebook.url],
+    },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: site.url,
+      name: site.name,
+      alternateName: site.urduName,
+      description: site.description,
+      inLanguage: "en-PK",
+      publisher: { "@id": ORGANIZATION_ID },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${site.url}/shop?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
 
 export const revalidate = 300;
 
@@ -127,6 +173,7 @@ export default async function Home() {
 
       <Promise />
       <StudioGallery images={gallery} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(siteJsonLd)} />
     </>
   );
 }

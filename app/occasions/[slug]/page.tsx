@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import CollectionPage from "@/components/shop/CollectionPage";
 import { occasions, getOccasion, coverProduct } from "@/lib/collections";
 import { getCatalog } from "@/lib/woo";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const revalidate = 300;
@@ -14,13 +15,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const c = getOccasion(params.slug);
   if (!c) return {};
-  const image = coverProduct(await getCatalog(), c)?.images[0]?.src;
-  return {
-    title: `${c.title} gifts`,
+  const cover = coverProduct(await getCatalog(), c);
+  return pageMeta({
+    title: `${c.title} gifts — handmade & personalised`,
     description: c.intro,
-    alternates: { canonical: `/occasions/${c.slug}` },
-    openGraph: { title: `${c.title} gifts · Shahpara`, description: c.intro, images: image ? [image] : undefined },
-  };
+    path: `/occasions/${c.slug}`,
+    image: cover?.images[0]?.src,
+    imageAlt: cover ? `${cover.name} by Shahpara` : undefined,
+  });
 }
 
 export default async function Page({ params }: { params: { slug: string } }) {

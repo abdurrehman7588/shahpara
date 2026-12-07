@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Heart, ImagePlus, Minus, Plus } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Addon, AddonOption, Product } from "@/lib/catalog";
 import { useStore } from "@/components/providers/StoreProvider";
 import { buildPersonalisation, cartKey, missingRequired, optionPrice, variationLabel, type AddonValues } from "@/lib/order";
 import { formatPrice, site, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { EASE } from "@/components/motion/Reveal";
+import { trackViewItem } from "@/lib/analytics";
 
 const GENERIC_NOTES = [/contact us on whatsapp/i, /read terms and condition/i];
 
@@ -41,6 +42,12 @@ export default function ProductForm({ product }: { product: Product }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [added, setAdded] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Analytics: one "product viewed" per product page opened.
+  useEffect(() => {
+    trackViewItem({ id: product.id, name: product.name, price: product.priceRange?.min ?? product.price });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   const variation = product.variations.find((v) => v.id === variationId);
   const base = variation?.price ?? product.price;

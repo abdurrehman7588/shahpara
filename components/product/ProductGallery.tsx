@@ -29,7 +29,8 @@ export default function ProductGallery({ images, name }: { images: ProductImage[
   const alt = (i: number) => images[i].alt || (i === 0 ? `${name} by Shahpara` : `${name} — photo ${i + 1} of ${count}`);
 
   return (
-    <div className="lg:grid lg:grid-cols-[5.5rem_1fr] lg:gap-5">
+    // A column on phones (flex, so `order` puts the photo above its thumbnails); two columns on desktop.
+    <div className="flex flex-col lg:grid lg:grid-cols-[5.5rem_1fr] lg:gap-5">
       {/* Thumbnails */}
       {count > 1 && (
         <ul className="scrollbar-none order-2 mt-3 flex gap-2 overflow-x-auto lg:order-1 lg:mt-0 lg:max-h-[46rem] lg:flex-col lg:overflow-y-auto">

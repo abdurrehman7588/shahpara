@@ -55,19 +55,19 @@ export default function CartLines({ compact = false, readOnly = false, onNavigat
                     <span className="text-xs text-ink-mute">Qty {item.quantity}</span>
                   ) : (
                     <div className="flex items-center rounded-full border border-ink/15">
-                      <button type="button" className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/5" onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label={`Decrease quantity of ${item.name}`}>
+                      <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5" onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label={`Decrease quantity of ${item.name}`}>
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
                         {item.quantity}
                       </span>
-                      <button type="button" className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/5" onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label={`Increase quantity of ${item.name}`}>
+                      <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5" onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label={`Increase quantity of ${item.name}`}>
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   )}
                   {!readOnly && (
-                    <button type="button" onClick={() => removeItem(item.key)} className="inline-flex items-center gap-1 text-xs text-ink-mute transition-colors hover:text-rose-deep">
+                    <button type="button" onClick={() => removeItem(item.key)} className="relative inline-flex items-center gap-1 text-xs text-ink-mute transition-colors before:absolute before:-inset-3 before:content-[''] hover:text-rose-deep">
                       <X className="h-3.5 w-3.5" /> Remove
                     </button>
                   )}

@@ -8,9 +8,11 @@ import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import Toaster from "@/components/layout/Toaster";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { getMenuData } from "@/lib/navigation";
 import { getCatalog } from "@/lib/woo";
 import { allowIndexing, site } from "@/lib/site";
+import { shareImage } from "@/lib/seo";
 
 // Fraunces is self-hosted so builds never depend on a font CDN. The optical-size + weight cut
 // (opsz, wght) is about half the size of the full-axes file and keeps the display look.
@@ -45,18 +47,19 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: "Shahpara",
   keywords: ["personalised gifts Pakistan", "Nikkah nama", "handmade cards Lahore", "Eidi envelopes", "Urdu calligraphy gifts", "name board", "Shahpara"],
+  // Defaults for pages that set nothing of their own (cart, checkout, 404). Every indexable page
+  // sets its own canonical link and link preview through pageMeta() in lib/seo.ts — a canonical
+  // here would be inherited by the 404 page and tell Google that missing pages are the homepage.
   openGraph: {
     type: "website",
     siteName: "Shahpara",
     locale: "en_PK",
-    url: site.url,
     title: "Shahpara — Handmade & personalised gifts",
     description: site.description,
-    images: [{ url: site.heroImages[0], alt: "A flat-lay of Shahpara’s handmade cards, frames and gifts" }],
+    images: [{ url: shareImage(site.heroImages[0]), alt: "A flat-lay of Shahpara’s handmade cards, frames and gifts" }],
   },
   twitter: { card: "summary_large_image" },
   icons: { icon: "/favicon.ico" },
-  alternates: { canonical: "/" },
   robots: allowIndexing ? undefined : { index: false, follow: false },
 };
 
@@ -64,23 +67,6 @@ export const viewport: Viewport = {
   themeColor: "#B27245",
   width: "device-width",
   initialScale: 1,
-};
-
-const orgJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Store",
-  name: "Shahpara",
-  alternateName: site.urduName,
-  url: site.url,
-  logo: site.logo,
-  image: site.heroImages[0],
-  description: site.description,
-  email: site.email,
-  telephone: `+${site.whatsapp}`,
-  address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
-  sameAs: [site.instagram.url, site.facebook.url],
-  currenciesAccepted: "PKR",
-  paymentAccepted: "Bank transfer, Easypaisa, JazzCash",
 };
 
 // Menus and listings refresh from WordPress at most this often (seconds); /api/revalidate refreshes them instantly.
@@ -91,10 +77,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     // suppressHydrationWarning: the client adds a "hydrated" class to <html> once scripts run.
     <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${urdu.variable}`}>
-      <head>
-        <link rel="preconnect" href="https://shahpara.pk" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
-      </head>
       <body className="paper-grain">
         <StoreProvider>
           <a href="#main" className="sr-only z-[200] rounded-full bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -108,6 +90,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Toaster />
           <WhatsAppButton />
         </StoreProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

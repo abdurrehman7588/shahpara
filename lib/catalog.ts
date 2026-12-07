@@ -40,6 +40,10 @@ export type Variation = {
 export type Product = {
   id: number;
   slug: string;
+  /** The SKU set in WooCommerce, when the owner has given the product one. */
+  sku?: string;
+  /** When the product was last edited in WordPress (ISO, UTC). Needs the WooCommerce API keys. */
+  modified?: string;
   name: string;
   permalink: string;
   type: string;
@@ -89,6 +93,16 @@ export function normaliseProduct(p: Product): Product {
     // Some descriptions start with a WordPress "Product Description" heading line.
     description: p.description.map((d) => d.replace(/^product description\s*/i, "").trim()).filter(Boolean),
   };
+}
+
+/** The most recent edit among some products — the honest "last modified" date of a page that lists them. */
+export function latestModified(products: Pick<Product, "modified">[]): Date | undefined {
+  let latest = 0;
+  for (const p of products) {
+    const t = p.modified ? Date.parse(p.modified) : NaN;
+    if (t > latest) latest = t;
+  }
+  return latest ? new Date(latest) : undefined;
 }
 
 export function safeDecode(value: string) {

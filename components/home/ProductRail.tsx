@@ -27,9 +27,9 @@ export default function ProductRail({ products, label }: { products: CardProduct
         aria-label={label}
         tabIndex={0}
       >
-        {products.map((p, i) => (
+        {products.map((p) => (
           <div key={p.slug} className="w-[68%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-[23%]">
-            <ProductCard product={p} priority={i < 2} sizes="(min-width: 1024px) 23vw, (min-width: 640px) 42vw, 68vw" />
+            <ProductCard product={p} sizes="(min-width: 1024px) 23vw, (min-width: 640px) 42vw, 68vw" />
           </div>
         ))}
       </div>

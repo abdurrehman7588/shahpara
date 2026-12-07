@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { LineReveal, Reveal } from "@/components/motion/Reveal";
 import { PostmarkLines } from "@/components/ui/Ornaments";
 import { site } from "@/lib/site";
+import { jsonLd as ldJson } from "@/lib/seo";
 
 export type Crumb = { href?: string; label: string };
 
@@ -68,7 +69,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight className="h-3 w-3" aria-hidden />}
             {c.href && i < all.length - 1 ? (
-              <Link href={c.href} className="link-underline hover:text-ink">
+              <Link href={c.href} className="link-underline relative before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] hover:text-ink">
                 {c.label}
               </Link>
             ) : (
@@ -79,7 +80,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           </li>
         ))}
       </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(jsonLd)} />
     </nav>
   );
 }

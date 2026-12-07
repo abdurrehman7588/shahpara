@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartItem } from "@/lib/order";
+import { trackAddToCart } from "@/lib/analytics";
 
 type Toast = { id: number; message: string; tone?: "default" | "success" };
 
@@ -76,6 +77,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addItem = useCallback((item: CartItem) => {
+    trackAddToCart(item);
     setItems((current) => {
       const existing = current.find((i) => i.key === item.key);
       if (existing) {

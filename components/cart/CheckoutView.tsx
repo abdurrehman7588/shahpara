@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, CheckCircle2, Copy, Landmark, MessageCircle, Smartphone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/providers/StoreProvider";
 import CartLines from "@/components/cart/CartLines";
 import { ButtonLink } from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import { orderMessage, orderReference, type Customer, type CartItem, type Paymen
 import { DELIVERY_FEE, deliveryNotes, formatPrice, paymentAccounts, whatsappLink } from "@/lib/site";
 import { EASE } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 
 const empty: Customer = { name: "", phone: "", email: "", address: "", city: "Lahore", notes: "", sendToRecipient: false, recipientName: "", recipientPhone: "", recipientAddress: "" };
 const DRAFT_KEY = "shahpara:checkout:v1";
@@ -32,6 +33,14 @@ export default function CheckoutView() {
   const [agreed, setAgreed] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Analytics: "checkout started", once per visit to this page with something in the cart.
+  const reportedStart = useRef(false);
+  useEffect(() => {
+    if (!ready || reportedStart.current || items.length === 0) return;
+    reportedStart.current = true;
+    trackBeginCheckout(items);
+  }, [ready, items]);
 
   useEffect(() => {
     try {
@@ -105,6 +114,7 @@ export default function CheckoutView() {
 
     setPlaced(next);
     setSubmitting(false);
+    trackPurchase({ reference: next.reference, items: next.items, total: next.total, shipping: DELIVERY_FEE });
     clear();
     try {
       sessionStorage.setItem(PLACED_KEY, JSON.stringify(next));

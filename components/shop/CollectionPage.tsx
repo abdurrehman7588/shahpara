@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import PageHeader, { type Crumb } from "@/components/shop/PageHeader";
 import ProductBrowser from "@/components/shop/ProductBrowser";
 import type { Catalog } from "@/lib/catalog";
 import { collectionProducts, coverProduct, type Collection } from "@/lib/collections";
 import { buildFilterGroups } from "@/lib/filters";
 import { site } from "@/lib/site";
+import { jsonLd as ldJson } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 /** Shared layout for collection and occasion landing pages. */
@@ -57,11 +57,9 @@ export default function CollectionPage({ catalog: cat, collection, crumbs, sibli
         </ul>
       </nav>
       <section className="container-site pb-28">
-        <Suspense>
-          <ProductBrowser products={list.map((p) => cat.toCard(p))} groups={groups} showFilters={groups.length > 0} />
-        </Suspense>
+        <ProductBrowser products={list.map((p) => cat.toCard(p))} groups={groups} showFilters={groups.length > 0} />
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(jsonLd)} />
     </>
   );
 }

@@ -48,6 +48,7 @@ How the shop owner manages products, categories, ordering and the homepage from 
 | `lib/collections.ts` | Curated collections and occasions over the WooCommerce categories |
 | `lib/order.ts` | Personalisation pricing, cart lines and the WhatsApp order message |
 | `lib/site.ts` | Contact details, delivery notes and terms (from the live site) |
+| `lib/seo.ts` | Per-page title, description, canonical link and link-preview tags (`pageMeta`), share images and structured-data helpers. Every indexable page calls `pageMeta`. |
 
 ## Environment
 
@@ -59,6 +60,7 @@ How the shop owner manages products, categories, ordering and the homepage from 
 | `WC_WEBHOOK_SECRET` | unset | Shared secret for the WooCommerce product webhooks that trigger instant updates. |
 | `CATALOG_SOURCE` | live | Set to `snapshot` to work offline from `lib/data/catalog.json`. |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | unset (blocked) | Set to `true` only when this site replaces the live one. Until then every page is `noindex` and `robots.txt` disallows crawling, so a Vercel preview never competes with shahpara.pk in search. |
+| `NEXT_PUBLIC_GA_ID` | unset (off) | Google Analytics 4 Measurement ID (`G-XXXXXXXXXX`). When set, page views and shop events (product viewed, added to cart, checkout started, order placed) are sent to Analytics. No customer details are sent. Off in local development. |
 
 ## Deploying to Vercel
 

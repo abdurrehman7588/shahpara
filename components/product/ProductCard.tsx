@@ -13,7 +13,10 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   product: CardProduct;
+  /** Fetch this photo ahead of everything else. Only for a card that is on screen when the page opens. */
   priority?: boolean;
+  /** Load straight away instead of waiting until it scrolls near (first row of a listing). */
+  eager?: boolean;
   sizes?: string;
   aspect?: string;
   className?: string;
@@ -23,15 +26,24 @@ export function altFor(product: Pick<CardProduct, "name">, index = 0) {
   return index === 0 ? `${product.name} by Shahpara` : `${product.name} — photo ${index + 1}`;
 }
 
-export default function ProductCard({ product, priority, sizes = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw", aspect = "aspect-[4/5]", className }: Props) {
+export default function ProductCard({ product, priority, eager, sizes = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw", aspect = "aspect-[4/5]", className }: Props) {
   const { wishlist, toggleWishlist, ready } = useStore();
   const [quick, setQuick] = useState(false);
   const saved = ready && wishlist.includes(product.slug);
   const href = `/product/${encodeURIComponent(product.slug)}`;
   const second = product.images[1];
+  // The second photo only shows on hover, so it is not downloaded until the card is first hovered
+  // or focused — never on phones. It cross-fades in once it has arrived, so there is no blank frame.
+  const [wantSecond, setWantSecond] = useState(false);
+  const [secondReady, setSecondReady] = useState(false);
+  const swap = Boolean(second) && secondReady;
 
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    <article
+      className={cn("group relative flex flex-col", className)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setWantSecond(true)}
+      onFocus={() => setWantSecond(true)}
+    >
       <div className={cn("relative overflow-hidden rounded-[2px] bg-paper-deep", aspect)}>
         <Link href={href} className="absolute inset-0" aria-label={product.name}>
           <Image
@@ -40,10 +52,18 @@ export default function ProductCard({ product, priority, sizes = "(min-width: 12
             fill
             sizes={sizes}
             priority={priority}
-            className={cn("object-cover transition-[transform,opacity] duration-[1.2s] ease-paper group-hover:scale-[1.04]", second && "group-hover:opacity-0")}
+            loading={!priority && eager ? "eager" : undefined}
+            className={cn("object-cover transition-[transform,opacity] duration-[1.2s] ease-paper group-hover:scale-[1.04]", swap && "group-hover:opacity-0")}
           />
-          {second && (
-            <Image src={second.src} alt="" fill sizes={sizes} className="scale-[1.04] object-cover opacity-0 transition-[transform,opacity] duration-[1.2s] ease-paper group-hover:scale-100 group-hover:opacity-100" />
+          {second && wantSecond && (
+            <Image
+              src={second.src}
+              alt=""
+              fill
+              sizes={sizes}
+              onLoad={() => setSecondReady(true)}
+              className={cn("scale-[1.04] object-cover opacity-0 transition-[transform,opacity] duration-[1.2s] ease-paper", swap && "group-hover:scale-100 group-hover:opacity-100")}
+            />
           )}
         </Link>
 

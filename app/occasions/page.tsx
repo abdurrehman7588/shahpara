@@ -7,12 +7,13 @@ import { Reveal } from "@/components/motion/Reveal";
 import { occasions, collectionProducts, coverProduct } from "@/lib/collections";
 import { getCatalog } from "@/lib/woo";
 import { cn } from "@/lib/utils";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Shop by occasion",
+export const metadata: Metadata = pageMeta({
+  title: "Gifts by occasion — Eid, weddings, birthdays & more",
   description: "Gifts for Eid, Ramadan, weddings and Nikkah, Mother’s Day, Father’s Day, birthdays and the people you love — handmade by Shahpara.",
-  alternates: { canonical: "/occasions" },
-};
+  path: "/occasions",
+});
 
 export const revalidate = 300;
 

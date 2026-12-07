@@ -58,7 +58,7 @@
   input,
   textarea,
   select {
-    @apply text-base sm:text-sm;
+    @apply text-base lg:text-sm;
   }
 }
 

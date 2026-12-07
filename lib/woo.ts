@@ -175,6 +175,7 @@ type StoreProduct = {
   id: number;
   name: string;
   slug: string;
+  sku: string;
   permalink: string;
   type: string;
   short_description: string;
@@ -194,7 +195,7 @@ const money = (value: string, minor: number) => Number(value) / 10 ** (minor ?? 
 
 const LIST_CACHE: CacheOpts = { revalidate: CATALOG_TTL, tags: ["catalog"] };
 // Only the fields we use, which keeps each response small enough for the data cache (2 MB).
-const STORE_FIELDS = "id,name,slug,permalink,type,short_description,description,on_sale,is_in_stock,prices,images,categories,tags,attributes,variations";
+const STORE_FIELDS = "id,name,slug,sku,permalink,type,short_description,description,on_sale,is_in_stock,prices,images,categories,tags,attributes,variations";
 
 /** Product list without personalisation fields (cheap: a handful of requests). */
 async function fetchBase(): Promise<Omit<CatalogData, "products"> & { products: Omit<Product, "addons">[] }> {
@@ -207,15 +208,16 @@ async function fetchBase(): Promise<Omit<CatalogData, "products"> & { products: 
   const cats = await get<StoreCategory[]>(`${STORE_API}/products/categories?per_page=100`, LIST_CACHE);
 
   // Manual order (Products → Sorting) and the Featured star need the authenticated API.
-  const meta = new Map<number, { menuOrder: number; featured: boolean }>();
+  const meta = new Map<number, { menuOrder: number; featured: boolean; modified?: string }>();
   if (hasApiKeys()) {
     for (let page = 1; page < 20; page++) {
-      const batch = await get<{ id: number; menu_order: number; featured: boolean }[]>(
-        `${REST_API}/products?status=publish&per_page=100&page=${page}&_fields=id,menu_order,featured`,
+      const batch = await get<{ id: number; menu_order: number; featured: boolean; date_modified_gmt?: string }[]>(
+        `${REST_API}/products?status=publish&per_page=100&page=${page}&_fields=id,menu_order,featured,date_modified_gmt`,
         LIST_CACHE,
         { headers: { Authorization: restAuthHeader() } },
       );
-      batch.forEach((p) => meta.set(p.id, { menuOrder: p.menu_order, featured: p.featured }));
+      // WooCommerce gives the time in UTC without a zone marker.
+      batch.forEach((p) => meta.set(p.id, { menuOrder: p.menu_order, featured: p.featured, modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : undefined }));
       if (batch.length < 100) break;
     }
   } else {
@@ -249,6 +251,8 @@ async function fetchBase(): Promise<Omit<CatalogData, "products"> & { products: 
     products.push({
       id: p.id,
       slug,
+      sku: p.sku?.trim() || undefined,
+      modified: meta.get(p.id)?.modified,
       name,
       permalink: p.permalink,
       type: p.type,
