@@ -68,7 +68,7 @@ export default async function Home() {
       <section className="container-site pb-24 lg:pb-36" aria-labelledby="signature-title">
         <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div id="signature-title">
-            <SectionHeading number="02" label="Best sellers" title={["Best sellers,", <em key="a" className="italic text-stamp">one from every chapter.</em>]} />
+            <SectionHeading number="02" label="Best sellers" title={["Best sellers,", <em key="a" className="italic text-stamp">from every chapter.</em>]} />
           </div>
           <Reveal delay={0.15} className="max-w-xs text-sm leading-relaxed text-ink-soft">
             Nikkah cards, name boards, bottles and jars of notes — a first look at each part of the shop.
