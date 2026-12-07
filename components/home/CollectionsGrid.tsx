@@ -8,17 +8,16 @@ import { cn } from "@/lib/utils";
 export type CollectionTile = { href: string; title: string; urdu: string; kicker: string; count: number; image: string; imageAlt: string };
 
 /**
- * The four Urdu-named collections side by side in one row (a swipeable row on phones),
- * with the wedding & gifting collection on its own wide tile underneath.
+ * The four Urdu-named collections side by side in one row (a swipeable row on phones).
+ * (Wedding & Gifting has its own section further down the homepage.)
  */
 export default function CollectionsGrid({ tiles }: { tiles: CollectionTile[] }) {
   const row = tiles.slice(0, 4);
-  const feature = tiles[4];
   return (
     <section id="collections" className="container-site scroll-mt-24 py-24 lg:py-32" aria-labelledby="collections-title">
       <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div id="collections-title">
-          <SectionHeading number="01" label="Collections" title={["Five ways into", <em key="e" className="italic text-stamp">a hundred handmade things.</em>]} />
+          <SectionHeading number="01" label="Collections" title={["Four ways into", <em key="e" className="italic text-stamp">a hundred handmade things.</em>]} />
         </div>
         <Reveal delay={0.2}>
           <Link href="/shop" className="link-underline inline-flex items-center gap-2 text-sm font-semibold">
@@ -34,12 +33,6 @@ export default function CollectionsGrid({ tiles }: { tiles: CollectionTile[] }) 
           </Reveal>
         ))}
       </ul>
-
-      {feature && (
-        <Reveal delay={0.1} className="mt-4 md:mt-5">
-          <Tile tile={feature} className="aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/8]" sizes="100vw" />
-        </Reveal>
-      )}
     </section>
   );
 }
