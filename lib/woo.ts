@@ -16,8 +16,11 @@ import { cache } from "react";
 import { load } from "cheerio";
 import snapshot from "@/lib/data/catalog.json";
 import { Catalog, normaliseProduct, type Addon, type AddonOption, type CatalogData, type Product, type Variation } from "@/lib/catalog";
+import { WP_ORIGIN } from "@/lib/site";
 
-export const WC_ORIGIN = process.env.WC_ORIGIN ?? "https://shahpara.pk";
+// The WordPress address is set once, as NEXT_PUBLIC_WP_ORIGIN (see lib/site.ts). WC_ORIGIN still
+// overrides it for the data requests alone, which is only useful for testing against another store.
+export const WC_ORIGIN = (process.env.WC_ORIGIN ?? WP_ORIGIN).replace(/\/+$/, "");
 const STORE_API = `${WC_ORIGIN}/wp-json/wc/store/v1`;
 const REST_API = `${WC_ORIGIN}/wp-json/wc/v3`;
 const UA = "Mozilla/5.0 (compatible; shahpara-storefront/1.0)";

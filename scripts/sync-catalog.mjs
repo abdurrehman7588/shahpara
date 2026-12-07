@@ -13,7 +13,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { load } from "cheerio";
 
-const ORIGIN = process.env.WC_ORIGIN ?? "https://shahpara.pk";
+const ORIGIN = (process.env.WC_ORIGIN ?? process.env.NEXT_PUBLIC_WP_ORIGIN ?? "https://shahpara.pk").replace(/\/+$/, "");
 const API = `${ORIGIN}/wp-json/wc/store/v1`;
 const UA = "Mozilla/5.0 (compatible; shahpara-catalog-sync/1.0)";
 const OUT = new URL("../lib/data/catalog.json", import.meta.url);

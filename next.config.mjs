@@ -1,15 +1,36 @@
+// Where WordPress lives, and where this site lives (see lib/site.ts). They are the same domain until
+// this site takes over shahpara.pk and WordPress moves to a subdomain.
+const WP = new URL(process.env.NEXT_PUBLIC_WP_ORIGIN ?? process.env.WC_ORIGIN ?? "https://shahpara.pk");
+const SITE = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://shahpara.pk");
+const wordpressIsElsewhere = WP.hostname !== SITE.hostname;
+
+// Once WordPress has its own address, links to it that still use the main domain must follow it there.
+// (Never while both share one domain: that would redirect the store's own files to themselves.)
+const wordpressRedirects = wordpressIsElsewhere
+  ? [
+      // Photos: old links, emails and Google Images all point at shahpara.pk/wp-content/uploads/…
+      { source: "/wp-content/uploads/:path*", destination: `${WP.origin}/wp-content/uploads/:path*`, permanent: true },
+      // The owner's dashboard, for anyone who types the old address.
+      { source: "/wp-admin", destination: `${WP.origin}/wp-admin/`, permanent: false },
+      { source: "/wp-admin/:path*", destination: `${WP.origin}/wp-admin/:path*`, permanent: false },
+      { source: "/wp-login.php", destination: `${WP.origin}/wp-login.php`, permanent: false },
+    ]
+  : [];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // A second dev server (e.g. a preview) can set NEXT_DIST_DIR so it does not share .next with the first.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [{ protocol: "https", hostname: "shahpara.pk", pathname: "/wp-content/uploads/**" }],
+    // Product photos come from WordPress. shahpara.pk stays allowed for the saved catalogue snapshot.
+    remotePatterns: [...new Set(["shahpara.pk", WP.hostname])].map((hostname) => ({ protocol: "https", hostname, pathname: "/wp-content/uploads/**" })),
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   // Keep every URL that exists on the live WordPress store working.
   async redirects() {
     return [
+      ...wordpressRedirects,
       { source: "/about", destination: "/about-us", permanent: true },
       { source: "/contact", destination: "/contact-us", permanent: true },
       { source: "/ramadan", destination: "/occasions/ramadan", permanent: true },

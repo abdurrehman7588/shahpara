@@ -55,7 +55,8 @@ How the shop owner manages products, categories, ordering and the homepage from 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | `https://shahpara.pk` | Canonical URLs, sitemap, structured data |
-| `WC_ORIGIN` | `https://shahpara.pk` | The WordPress / WooCommerce store |
+| `NEXT_PUBLIC_WP_ORIGIN` | `https://shahpara.pk` | Where WordPress / WooCommerce lives: product data, photos, orders and the owner's dashboard. Set it to the WordPress subdomain (e.g. `https://admin.shahpara.pk`) once this site takes over the main domain; links to `/wp-content/uploads`, `/wp-admin` and `/wp-login.php` on the main domain then redirect there. |
+| `WC_ORIGIN` | same as above | Optional override for the data requests only (testing against another store). Normally leave unset. |
 | `WC_CONSUMER_KEY`, `WC_CONSUMER_SECRET` | unset | WooCommerce REST API keys (Read/Write). Needed for product sorting, Featured, and saving orders. Secret — never commit. |
 | `WC_WEBHOOK_SECRET` | unset | Shared secret for the WooCommerce product webhooks that trigger instant updates. |
 | `CATALOG_SOURCE` | live | Set to `snapshot` to work offline from `lib/data/catalog.json`. |

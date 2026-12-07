@@ -1,6 +1,15 @@
 /** The shop's WhatsApp number, as linked from every page of the live store. */
 export const WHATSAPP_NUMBER = "923314544078";
 
+/**
+ * Where WordPress / WooCommerce lives — the owner's dashboard, the product data and every uploaded
+ * photo. Today that is shahpara.pk itself; once this site takes over that domain, WordPress moves to
+ * a subdomain and NEXT_PUBLIC_WP_ORIGIN is set to it (e.g. https://admin.shahpara.pk). It is a public
+ * variable because the logo and hero photos below are WordPress uploads shown in the browser.
+ */
+export const WP_ORIGIN = (process.env.NEXT_PUBLIC_WP_ORIGIN ?? "https://shahpara.pk").replace(/\/+$/, "");
+const upload = (path: string) => `${WP_ORIGIN}/wp-content/uploads/${path}`;
+
 /** Everything here is taken from the live shahpara.pk about, contact and product pages. */
 export const site = {
   name: "Shahpara",
@@ -16,12 +25,9 @@ export const site = {
   instagram: { handle: "@shahpara01", url: "https://instagram.com/shahpara01" },
   facebook: { handle: "shah.para01", url: "https://www.facebook.com/shah.para01" },
   city: "Lahore, Pakistan",
-  logo: "https://shahpara.pk/wp-content/uploads/2022/11/shahpara_logo-removebg-preview-1-300x300.png",
+  logo: upload("2022/11/shahpara_logo-removebg-preview-1-300x300.png"),
   /** The flat-lay photographs used as the live homepage hero. */
-  heroImages: [
-    "https://shahpara.pk/wp-content/uploads/2024/04/0aad8dce-e726-498c-bd3b-c1ee9fc7f813.jpeg",
-    "https://shahpara.pk/wp-content/uploads/2023/03/WhatsApp-Image-2023-03-03-at-9.18.05-AM.jpeg",
-  ],
+  heroImages: [upload("2024/04/0aad8dce-e726-498c-bd3b-c1ee9fc7f813.jpeg"), upload("2023/03/WhatsApp-Image-2023-03-03-at-9.18.05-AM.jpeg")],
 } as const;
 
 /**
