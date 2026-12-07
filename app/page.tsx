@@ -30,7 +30,6 @@ export default async function Home() {
   const sections = homeSections(cat);
   const signature = sections.signature.map((p) => cat.toCard(p));
   const wedding = sections.wedding.map((p) => cat.toCard(p));
-  const eid = sections.eid.map((p) => cat.toCard(p));
 
   const tiles = collections.map((c) => {
     const cover = photo(coverProduct(cat, c)?.slug ?? c.cover);
@@ -92,13 +91,11 @@ export default async function Home() {
         tone="rose"
       />
 
-      <HowItWorks steps={steps} />
-
       <section className="bg-paper py-24 lg:py-36" aria-labelledby="occasions-title">
         <div className="container-site">
           <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div id="occasions-title">
-              <SectionHeading number="04" label="Shop by occasion" title={["A gift for every", <em key="p" className="italic text-stamp">page of the calendar.</em>]} />
+              <SectionHeading number="03" label="Shop by occasion" title={["A gift for every", <em key="p" className="italic text-stamp">page of the calendar.</em>]} />
             </div>
             <Reveal delay={0.15}>
               <Link href="/occasions" className="link-underline text-sm font-semibold">
@@ -110,20 +107,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <Story image={photo("name-board-mini").src} imageAlt="A handmade name board by Shahpara" detail={photo(SIGNATURE.aina).src} detailAlt="Aina-e-Nigaar calligraphy mirror" />
+      <HowItWorks steps={steps} />
 
-      <Spotlight
-        label="Eid"
-        urdu="عید مبارک"
-        title={["Eidi, wrapped", <em key="t" className="italic text-stamp">with intention.</em>]}
-        body="Envelopes with names on them, gift carriers, boxes and little treats — so the money, the sweets and the words all arrive together."
-        image={photo("husan-e-eid", 0).src}
-        imageAlt="Husan-e-Eid gift box by Shahpara"
-        href="/occasions/eid"
-        cta="Shop Eid"
-        products={eid}
-        reverse
-      />
+      <Story image={photo("name-board-mini").src} imageAlt="A handmade name board by Shahpara" detail={photo(SIGNATURE.aina).src} detailAlt="Aina-e-Nigaar calligraphy mirror" />
 
       <section className="py-24 lg:py-32" aria-labelledby="reviews-title">
         <div className="container-site">

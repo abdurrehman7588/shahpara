@@ -5,7 +5,7 @@ import CartLines from "@/components/cart/CartLines";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/shop/PageHeader";
 import { PostmarkLines } from "@/components/ui/Ornaments";
-import { deliveryNotes, formatPrice } from "@/lib/site";
+import { DELIVERY_FEE, deliveryNotes, formatPrice } from "@/lib/site";
 
 export default function CartView() {
   const { items, subtotal, count, ready } = useStore();
@@ -42,11 +42,11 @@ export default function CartView() {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-ink-soft">Delivery</dt>
-                  <dd className="text-right text-ink-soft">Confirmed with your order</dd>
+                  <dd className="tabular-nums">{formatPrice(DELIVERY_FEE)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-ink/10 pt-4 text-base">
                   <dt className="font-semibold">Total</dt>
-                  <dd className="font-display text-2xl tabular-nums">{formatPrice(subtotal)}</dd>
+                  <dd className="font-display text-2xl tabular-nums">{formatPrice(subtotal + DELIVERY_FEE)}</dd>
                 </div>
               </dl>
               <ButtonLink href="/checkout" className="mt-6 w-full">

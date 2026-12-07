@@ -9,7 +9,7 @@ import { lockScroll } from "@/components/motion/SmoothScroll";
 import { EASE } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import CartLines from "@/components/cart/CartLines";
-import { formatPrice } from "@/lib/site";
+import { DELIVERY_FEE, formatPrice } from "@/lib/site";
 import { PostmarkLines } from "@/components/ui/Ornaments";
 
 export default function CartDrawer() {
@@ -74,7 +74,7 @@ export default function CartDrawer() {
                     <span className="text-sm text-ink-soft">Subtotal</span>
                     <span className="font-display text-2xl tabular-nums">{formatPrice(subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-ink-mute">Delivery outside Lahore is charged separately at dispatch.</p>
+                  <p className="mt-1 text-xs text-ink-mute">Plus flat delivery of {formatPrice(DELIVERY_FEE)} at checkout.</p>
                   <div className="mt-5 grid gap-2">
                     <ButtonLink href="/checkout" className="w-full">
                       Checkout

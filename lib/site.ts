@@ -41,10 +41,13 @@ export const paymentAccounts: PaymentAccount[] = [
   { method: "Easypaisa / JazzCash", provider: "Easypaisa or JazzCash", title: "Fatima Rafiq", number: "03314544078", numberLabel: "Mobile account" },
 ];
 
+/** Flat delivery charge added to every order (WooCommerce "Flat rate"). */
+export const DELIVERY_FEE = 350;
+
 export const deliveryNotes = [
   "Every order is confirmed with you by text or email before we begin.",
   "Orders arrive in 4–5 working days.",
-  "Extra delivery charges apply outside Lahore, depending on size and weight; the receipt is shared at delivery.",
+  "Delivery is a flat Rs. 350 on every order.",
   "Pay by bank transfer (HabibMetro) or Easypaisa / JazzCash — the account details appear as soon as you place your order.",
 ];
 

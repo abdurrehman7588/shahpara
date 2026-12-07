@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCatalog, hasApiKeys, restAuthHeader, withLiveAddons, WC_ORIGIN } from "@/lib/woo";
 import { optionPrice, type CartItem, type Customer } from "@/lib/order";
 import type { Product } from "@/lib/catalog";
+import { DELIVERY_FEE } from "@/lib/site";
 
 /**
  * Saves a checkout as a WooCommerce order ("On hold – awaiting bank transfer", exactly
@@ -128,6 +129,7 @@ export async function POST(req: Request) {
     billing,
     shipping,
     line_items: lineItems,
+    shipping_lines: [{ method_id: "flat_rate", method_title: "Flat rate", total: DELIVERY_FEE.toFixed(2) }],
     meta_data: [
       { key: "_storefront", value: "new-site" },
       ...(body.reference ? [{ key: "Storefront reference", value: text(body.reference, 40) }] : []),

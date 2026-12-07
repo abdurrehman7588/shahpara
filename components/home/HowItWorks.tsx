@@ -15,7 +15,7 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
     <section className="container-site py-24 lg:py-36" aria-labelledby="how-title">
       <div className="max-w-3xl">
         <Reveal className="flex items-center gap-3">
-          <span className="label tabular-nums text-turmeric-text">03</span>
+          <span className="label tabular-nums text-turmeric-text">04</span>
           <span className="h-px w-8 bg-ink/30" aria-hidden />
           <span className="label">Personalised gifting</span>
         </Reveal>

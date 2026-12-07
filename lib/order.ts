@@ -1,5 +1,5 @@
 import type { Addon, AddonOption, Product, Variation } from "@/lib/catalog";
-import { formatPrice, site } from "@/lib/site";
+import { DELIVERY_FEE, formatPrice, site } from "@/lib/site";
 
 /** One personalisation entry the customer chose or typed. */
 export type PersonalisationLine = {
@@ -142,7 +142,7 @@ export function orderReference() {
 export type PaymentSent = { method: string; transaction: string };
 
 export function orderMessage(items: CartItem[], customer: Customer, reference: string, payment?: PaymentSent | null) {
-  const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const out: string[] = [`*New order — ${reference}*`, ""];
   items.forEach((item, idx) => {
     out.push(`*${idx + 1}. ${item.name}* × ${item.quantity} — ${formatPrice(item.unitPrice * item.quantity)}`);
@@ -152,7 +152,7 @@ export function orderMessage(items: CartItem[], customer: Customer, reference: s
     }
     out.push(`   ${site.url}/product/${encodeURIComponent(item.slug)}`);
   });
-  out.push("", `*Subtotal: ${formatPrice(total)}*`, "(Delivery outside Lahore charged separately)", "");
+  out.push("", `Subtotal: ${formatPrice(subtotal)}`, `Delivery: ${formatPrice(DELIVERY_FEE)}`, `*Total: ${formatPrice(subtotal + DELIVERY_FEE)}*`, "");
   out.push("*Customer*", customer.name, customer.phone);
   if (customer.email) out.push(customer.email);
   out.push(`${customer.address}, ${customer.city}`);

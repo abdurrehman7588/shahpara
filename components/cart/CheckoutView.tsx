@@ -9,7 +9,7 @@ import CartLines from "@/components/cart/CartLines";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/shop/PageHeader";
 import { orderMessage, orderReference, type Customer, type CartItem, type PaymentSent } from "@/lib/order";
-import { deliveryNotes, formatPrice, paymentAccounts, whatsappLink } from "@/lib/site";
+import { DELIVERY_FEE, deliveryNotes, formatPrice, paymentAccounts, whatsappLink } from "@/lib/site";
 import { EASE } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +84,7 @@ export default function CheckoutView() {
     if (submitting || !validate() || !agreed) return;
     setSubmitting(true);
 
-    let next: Placed = { reference: orderReference(), items, total: subtotal, customer: c };
+    let next: Placed = { reference: orderReference(), items, total: subtotal + DELIVERY_FEE, customer: c };
     // Save the order in WooCommerce. If that fails, the customer can still pay and send the
     // full order on WhatsApp from the next screen, as before.
     try {
@@ -97,7 +97,7 @@ export default function CheckoutView() {
       if (res.ok) {
         const data: { orderId: number; orderKey: string; orderNumber: string; unitPrices: number[] } = await res.json();
         const lines = items.map((item, i) => ({ ...item, unitPrice: data.unitPrices[i] ?? item.unitPrice }));
-        next = { ...next, reference: `#${data.orderNumber}`, items: lines, total: lines.reduce((t, i) => t + i.unitPrice * i.quantity, 0), orderId: data.orderId, orderKey: data.orderKey };
+        next = { ...next, reference: `#${data.orderNumber}`, items: lines, total: lines.reduce((t, i) => t + i.unitPrice * i.quantity, 0) + DELIVERY_FEE, orderId: data.orderId, orderKey: data.orderKey };
       }
     } catch {
       /* fall back to WhatsApp only */
@@ -145,7 +145,7 @@ export default function CheckoutView() {
                 <Field id="address" label="Address" value={c.address} onChange={(v) => set("address", v)} error={errors.address} autoComplete="street-address" required className="sm:col-span-2" />
                 <Field id="city" label="City" value={c.city} onChange={(v) => set("city", v)} error={errors.city} autoComplete="address-level2" required />
               </div>
-              <p className="mt-4 text-xs text-ink-mute">Extra delivery charges apply outside Lahore, depending on size and weight — the receipt is shared at delivery.</p>
+              <p className="mt-4 text-xs text-ink-mute">Delivery is a flat {formatPrice(DELIVERY_FEE)} on every order.</p>
 
               <label className="mt-8 flex cursor-pointer items-start gap-3 text-sm">
                 <input type="checkbox" checked={c.sendToRecipient} onChange={(e) => set("sendToRecipient", e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-stamp" />
@@ -198,11 +198,11 @@ export default function CheckoutView() {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-ink-soft">Delivery</dt>
-                  <dd className="text-right text-ink-soft">{c.city.trim().toLowerCase() === "lahore" ? "Confirmed on WhatsApp" : "Charged at delivery"}</dd>
+                  <dd className="tabular-nums">{formatPrice(DELIVERY_FEE)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-ink/10 pt-4">
                   <dt className="font-semibold">Total</dt>
-                  <dd className="font-display text-2xl tabular-nums">{formatPrice(subtotal)}</dd>
+                  <dd className="font-display text-2xl tabular-nums">{formatPrice(subtotal + DELIVERY_FEE)}</dd>
                 </div>
               </dl>
 
@@ -339,7 +339,7 @@ function PaymentFlow({ placed }: { placed: Placed }) {
           <span className="text-ink-soft">Amount to send</span>
           <span className="font-display text-3xl tabular-nums sm:text-4xl">{formatPrice(placed.total)}</span>
         </div>
-        <p className="mt-3 text-xs text-ink-mute">Delivery outside Lahore is charged separately at delivery.</p>
+        <p className="mt-3 text-xs text-ink-mute">Includes flat delivery of {formatPrice(DELIVERY_FEE)}.</p>
 
         <p className="mt-8 text-sm font-semibold">Send it to any one of these accounts:</p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
