@@ -29,7 +29,7 @@ export default function Story({ image, imageAlt, detail, detailAlt }: { image: s
 
         <div className="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
           <Reveal className="flex items-center gap-3">
-            <span className="label tabular-nums text-turmeric-light">03</span>
+            <span className="label tabular-nums text-turmeric-light">05</span>
             <span className="h-px w-8 bg-paper/40" aria-hidden />
             <span className="label text-paper/70">Our story</span>
           </Reveal>

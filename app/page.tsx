@@ -44,7 +44,7 @@ export default async function Home() {
 
   const steps = [
     { title: "Choose a piece", body: "Start with a Nikkah paper, a name board, a card or a keepsake — over a hundred pieces, each made to order.", ...img("name-board"), href: "/shop", linkLabel: "Browse the shop" },
-    { title: "Write your words", body: "Add names, captions, dates and photos right on the product page — in English or Urdu. Spell-checked text helps us get it exactly right.", ...img("cards", 1) },
+    { title: "Write your words", body: "Add names, captions, dates and photos right on the product page — in English or Urdu. Spell-checked text helps us get it exactly right.", ...img("wrapfold-card", 1) },
     { title: "We confirm, then craft", body: "We acknowledge every order and confirm the details with you on WhatsApp or email before we begin making it by hand.", ...img("quilling-with-shahpara") },
     { title: "It arrives in 4–5 days", body: "Packed with care and delivered to you — or sent straight to the person it’s for.", ...img("husan-e-eid", 1), href: "/about-us#terms", linkLabel: "Delivery & ordering terms" },
   ];
@@ -78,26 +78,6 @@ export default async function Home() {
         <ProductRail products={signature} label="Best sellers" />
       </section>
 
-      <Story image={photo("name-board-mini").src} imageAlt="A handmade name board by Shahpara" detail={photo(SIGNATURE.aina).src} detailAlt="Aina-e-Nigaar calligraphy mirror" />
-
-      <HowItWorks steps={steps} />
-
-      <section className="bg-paper py-24 lg:py-36" aria-labelledby="occasions-title">
-        <div className="container-site">
-          <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div id="occasions-title">
-              <SectionHeading number="05" label="Shop by occasion" title={["A gift for every", <em key="p" className="italic text-stamp">page of the calendar.</em>]} />
-            </div>
-            <Reveal delay={0.15}>
-              <Link href="/occasions" className="link-underline text-sm font-semibold">
-                All occasions
-              </Link>
-            </Reveal>
-          </div>
-          <OccasionsList rows={occasionRows} />
-        </div>
-      </section>
-
       <Spotlight
         label="Wedding & Gifting"
         urdu="اور ہم نے تم کو جوڑا جوڑا پیدا کیا"
@@ -111,6 +91,26 @@ export default async function Home() {
         products={wedding}
         tone="rose"
       />
+
+      <HowItWorks steps={steps} />
+
+      <section className="bg-paper py-24 lg:py-36" aria-labelledby="occasions-title">
+        <div className="container-site">
+          <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div id="occasions-title">
+              <SectionHeading number="04" label="Shop by occasion" title={["A gift for every", <em key="p" className="italic text-stamp">page of the calendar.</em>]} />
+            </div>
+            <Reveal delay={0.15}>
+              <Link href="/occasions" className="link-underline text-sm font-semibold">
+                All occasions
+              </Link>
+            </Reveal>
+          </div>
+          <OccasionsList rows={occasionRows} />
+        </div>
+      </section>
+
+      <Story image={photo("name-board-mini").src} imageAlt="A handmade name board by Shahpara" detail={photo(SIGNATURE.aina).src} detailAlt="Aina-e-Nigaar calligraphy mirror" />
 
       <Spotlight
         label="Eid"

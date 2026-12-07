@@ -15,12 +15,12 @@ export default function HowItWorks({ steps }: { steps: Step[] }) {
     <section className="container-site py-24 lg:py-36" aria-labelledby="how-title">
       <div className="max-w-3xl">
         <Reveal className="flex items-center gap-3">
-          <span className="label tabular-nums text-turmeric-text">04</span>
+          <span className="label tabular-nums text-turmeric-text">03</span>
           <span className="h-px w-8 bg-ink/30" aria-hidden />
           <span className="label">Personalised gifting</span>
         </Reveal>
         <h2 id="how-title" className="mt-4 text-display-md">
-          <LineReveal lines={["How a Shahpara gift", <em key="w" className="italic text-stamp">gets written.</em>]} />
+          <LineReveal lines={["How a Shahpara gift", <em key="w" className="italic text-stamp">gets created.</em>]} />
         </h2>
       </div>
 

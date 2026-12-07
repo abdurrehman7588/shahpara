@@ -45,8 +45,8 @@ export const collections: Collection[] = [
     kicker: "The work of hands",
     intro: "Paper bouquets, quilling, frames, candles and trays — made by hand, one at a time, in Lahore.",
     categories: ["bouquets", "polaroid", "polaroid-frame", "frames"],
-    include: ["mirror-tray", "candle", "key-chain", "quilling-with-shahpara", "cake-tray", "jute-letter", "small-jars", "memory-frame", "box-of-happiness"],
-    cover: "paper-bouquet",
+    include: [HARF_E_GUL, "mirror-tray", "candle", "key-chain", "quilling-with-shahpara", "cake-tray", "jute-letter", "small-jars", "memory-frame", "box-of-happiness"],
+    cover: HARF_E_GUL,
   },
   {
     slug: "home-decor",
@@ -65,7 +65,8 @@ export const collections: Collection[] = [
     kicker: "The ritual of gifting",
     intro: "Bottles, pens, perfumes, cups and keepsakes carrying a name, a date or a few words in English or Urdu.",
     categories: ["tohfay-ki-rasam", "naqsh-e-khass", "gifting", "packages"],
-    cover: "thermal-bottle",
+    include: ["lamha-e-muhabbat"],
+    cover: "lamha-e-muhabbat",
   },
   {
     slug: "wedding-and-nikkah",
@@ -183,14 +184,21 @@ export function getOccasion(slug: string) {
 }
 
 /**
- * "Signature pieces": the products the live homepage leads each section with.
- * (The store has no sales data or reviews to call anything a bestseller.)
+ * "Best sellers" on the homepage, used until products are marked ★ Featured in WordPress.
  */
 const FEATURED_SLUGS = [
+  // Best sellers chosen by the owner
+  "wrapfold-card",
+  "folding-card-2",
+  "eid-card",
+  "key-chain",
+  "personalized-pens",
+  "polaroid-frame",
+  "signature-glass-cups",
+  // The original picks
   "cards",
   "thermal-bottle",
   AINA,
-  "wrapfold-card",
   "personalized-perfume",
   "name-board",
   "polaroid-neon-board",
