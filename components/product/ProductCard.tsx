@@ -48,7 +48,7 @@ export default function ProductCard({ product, priority, eager, sizes = "(min-wi
         <Link href={href} className="absolute inset-0" aria-label={product.name}>
           <Image
             src={product.images[0].src}
-            alt={altFor(product)}
+            alt={product.images[0].alt || altFor(product)}
             fill
             sizes={sizes}
             priority={priority}

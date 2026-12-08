@@ -46,6 +46,8 @@ export type Product = {
   /** When the product was last edited in WordPress (ISO, UTC). Needs the WooCommerce API keys. */
   modified?: string;
   name: string;
+  /** A short line shown under the name (lib/extras.ts); the name itself is the owner's. */
+  subtitle?: string;
   permalink: string;
   type: string;
   price: number;
@@ -174,7 +176,7 @@ export class Catalog {
     const p = this.getProduct(slug) ?? this.products.find((x) => x.images.length);
     if (!p || !p.images.length) return undefined;
     const img = p.images[Math.min(index, p.images.length - 1)];
-    return { src: img.src, alt: `${p.name} by Shahpara`, href: productHref(p) };
+    return { src: img.src, alt: img.alt || `${p.name} by Shahpara`, href: productHref(p) };
   }
 
   toCard(product: Product): CardProduct {

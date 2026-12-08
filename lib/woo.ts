@@ -17,6 +17,7 @@ import { load } from "cheerio";
 import snapshot from "@/lib/data/catalog.json";
 import { Catalog, normaliseProduct, type Addon, type AddonOption, type CatalogData, type Product, type Variation } from "@/lib/catalog";
 import { WP_ORIGIN } from "@/lib/site";
+import { withExtras } from "@/lib/extras";
 
 // The WordPress address is set once, as NEXT_PUBLIC_WP_ORIGIN (see lib/site.ts). WC_ORIGIN still
 // overrides it for the data requests alone, which is only useful for testing against another store.
@@ -308,7 +309,7 @@ const snapshotData = snapshot as unknown as Omit<CatalogData, "live">;
 const snapshotById = new Map(snapshotData.products.map((p) => [p.id, p]));
 
 function snapshotCatalog(): Catalog {
-  return new Catalog({ ...snapshotData, live: false, products: snapshotData.products.map(normaliseProduct) });
+  return new Catalog({ ...snapshotData, live: false, products: snapshotData.products.map((p) => withExtras(normaliseProduct(p))) });
 }
 
 // If WordPress stops answering, stop asking for a minute instead of slowing every page down.
@@ -338,7 +339,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   if (process.env.CATALOG_SOURCE === "snapshot" || isOffline()) return snapshotCatalog();
   try {
     const base = await loadBase();
-    const products = base.products.map((p) => normaliseProduct({ ...p, addons: snapshotById.get(p.id)?.addons ?? [] }));
+    const products = base.products.map((p) => withExtras(normaliseProduct({ ...p, addons: snapshotById.get(p.id)?.addons ?? [] })));
     return new Catalog({ ...base, products });
   } catch (err) {
     markOffline(err);

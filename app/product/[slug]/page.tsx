@@ -14,6 +14,7 @@ import { collections, collectionProducts, occasions } from "@/lib/collections";
 import { getCatalog, withLiveAddons } from "@/lib/woo";
 import { DELIVERY_FEE, deliveryNotes, site, terms } from "@/lib/site";
 import { clip, jsonLd as ldJson, pageMeta, ORGANIZATION_ID } from "@/lib/seo";
+import { extrasFor } from "@/lib/extras";
 
 // Product pages are rendered on first visit and then cached (refreshed every few minutes,
 // or instantly via /api/revalidate). Not pre-rendering them all at build time keeps
@@ -42,11 +43,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const home = homeCollection(cat, p);
   return pageMeta({
     // e.g. "Name Board — Home decor · Shahpara": the product, then what kind of thing it is.
-    title: home ? `${p.name} — ${home.title}` : `${p.name} — handmade & personalised`,
+    // With a subtitle: "Package 1 — Mother's Day package: frame, postcard, perfume & flower card · Shahpara".
+    title: p.subtitle ? `${p.name} — ${p.subtitle}` : home ? `${p.name} — ${home.title}` : `${p.name} — handmade & personalised`,
     description: fullText(p),
     path: `/product/${encodeURIComponent(p.slug)}`,
     image: p.images[0]?.src,
-    imageAlt: `${p.name} by Shahpara`,
+    imageAlt: p.images[0]?.alt || `${p.name} by Shahpara`,
   });
 }
 
@@ -68,6 +70,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const notes = productNotes(product);
   const rel = related(cat, product).map((p) => cat.toCard(p));
   const { price } = displayPrice(product);
+  const extra = extrasFor(product.id);
+  const facts = [
+    { label: "Perfect for", value: extra.perfectFor },
+    { label: "Suits", value: extra.suits },
+    { label: "You can personalise", value: extra.personalise },
+  ].filter((f): f is { label: string; value: string } => !!f.value);
 
   const pageUrl = `${site.url}/product/${encodeURIComponent(product.slug)}`;
   const availability = product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
@@ -124,6 +132,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
               </Link>
             )}
             <h1 className="mt-3 font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">{product.name}</h1>
+            {product.subtitle && <p className="mt-3 text-lg leading-snug text-ink-soft">{product.subtitle}</p>}
             <p className="mt-4 text-2xl">
               <Price product={product} />
             </p>
@@ -172,6 +181,20 @@ export default async function ProductPage({ params }: { params: { slug: string }
             </li>
           </ul>
 
+          {facts.length > 0 && (
+            <section className="mt-10" aria-labelledby="good-to-know">
+              <h2 id="good-to-know" className="label">Good to know</h2>
+              <dl className="mt-4 space-y-3 text-sm leading-relaxed">
+                {facts.map((f) => (
+                  <div key={f.label} className="grid gap-1 sm:grid-cols-[9.5rem_1fr] sm:gap-4">
+                    <dt className="font-semibold text-ink">{f.label}</dt>
+                    <dd className="text-ink-soft">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
             <Details title="Delivery & payment">
               <ul className="list-disc space-y-2 pl-5">
@@ -193,6 +216,24 @@ export default async function ProductPage({ params }: { params: { slug: string }
           </div>
         </div>
       </article>
+
+      {extra.qa && extra.qa.length > 0 && (
+        <section className="border-t border-ink/10 py-16 lg:py-20" aria-labelledby="product-questions">
+          <div className="container-site grid gap-8 lg:grid-cols-12">
+            <h2 id="product-questions" className="text-display-sm lg:col-span-4">
+              Questions about <em className="italic text-stamp">{product.name}</em>
+            </h2>
+            <dl className="space-y-8 lg:col-span-7 lg:col-start-6">
+              {extra.qa.map((x) => (
+                <div key={x.q}>
+                  <dt className="font-display text-xl leading-snug">{x.q}</dt>
+                  <dd className="mt-2 text-base leading-relaxed text-ink-soft">{x.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
 
       {rel.length > 0 && (
         <section className="border-t border-ink/10 bg-paper-deep/50 py-20 lg:py-28" aria-labelledby="related-title">
