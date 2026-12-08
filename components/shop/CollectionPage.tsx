@@ -6,6 +6,7 @@ import { collectionProducts, coverProduct, type Collection } from "@/lib/collect
 import { buildFilterGroups } from "@/lib/filters";
 import { site } from "@/lib/site";
 import { jsonLd as ldJson } from "@/lib/seo";
+import { collectionAbout } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /** Shared layout for collection and occasion landing pages. */
@@ -59,6 +60,20 @@ export default function CollectionPage({ catalog: cat, collection, crumbs, sibli
       <section className="container-site pb-28">
         <ProductBrowser products={list.map((p) => cat.toCard(p))} groups={groups} showFilters={groups.length > 0} />
       </section>
+      {collectionAbout[collection.slug] && (
+        <section className="border-t border-ink/10 bg-paper-deep/50 py-20 lg:py-24" aria-labelledby="about-collection">
+          <div className="container-site grid gap-8 lg:grid-cols-12">
+            <h2 id="about-collection" className="text-display-sm lg:col-span-4">
+              About <em className="italic text-stamp">{collection.title}</em>
+            </h2>
+            <div className="max-w-2xl space-y-4 text-lg leading-relaxed text-ink-soft lg:col-span-7 lg:col-start-6">
+              {collectionAbout[collection.slug].map((p) => (
+                <p key={p.slice(0, 24)}>{p}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(jsonLd)} />
     </>
   );

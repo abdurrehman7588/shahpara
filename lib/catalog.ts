@@ -4,6 +4,7 @@
  * `getCatalog()` in lib/woo.ts, which returns a `Catalog` instance.
  * Client components import only types and pure helpers from this file.
  */
+import { categoryContent } from "@/lib/categories";
 
 export type AddonOption = {
   key: string;
@@ -163,8 +164,9 @@ export class Catalog {
   }
 
   categoryLabel(category: Category | string): string {
-    const name = typeof category === "string" ? this.getCategory(category)?.name ?? category : category.name;
-    return prettyCategory(name);
+    const c = typeof category === "string" ? this.getCategory(category) : category;
+    const slug = c?.slug ?? (category as string);
+    return categoryContent[slug]?.name ?? prettyCategory(c?.name ?? slug);
   }
 
   /** A product's first photograph, falling back to the first product that has one. */

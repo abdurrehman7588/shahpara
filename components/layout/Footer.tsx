@@ -62,9 +62,13 @@ export default function Footer() {
               { href: "/shop", label: "Shop all" },
               { href: "/about-us", label: "Our story" },
               { href: "/reviews", label: "Customer reviews" },
+              { href: "/guides", label: "Gift guides" },
+              { href: "/faq", label: "FAQ" },
+              { href: "/delivery", label: "Delivery & payment" },
               { href: "/about-us#terms", label: "Ordering & terms" },
               { href: "/contact-us", label: "Contact" },
               { href: "/cart", label: "Cart" },
+              { href: "/privacy-policy", label: "Privacy policy" },
               { href: site.instagram.url, label: `Instagram ${site.instagram.handle}`, external: true },
               { href: site.facebook.url, label: "Facebook", external: true },
             ]}

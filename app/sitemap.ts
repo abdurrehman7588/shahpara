@@ -3,6 +3,7 @@ import { getCatalog } from "@/lib/woo";
 import { latestModified } from "@/lib/catalog";
 import { collections, collectionProducts, occasions } from "@/lib/collections";
 import { site } from "@/lib/site";
+import { guides } from "@/lib/content";
 
 export const revalidate = 3600;
 
@@ -23,6 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/reviews"), changeFrequency: "monthly", priority: 0.6 },
     { url: url("/about-us"), changeFrequency: "yearly", priority: 0.5 },
     { url: url("/contact-us"), changeFrequency: "yearly", priority: 0.5 },
+    { url: url("/faq"), changeFrequency: "monthly", priority: 0.6 },
+    { url: url("/delivery"), changeFrequency: "yearly", priority: 0.5 },
+    { url: url("/privacy-policy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: url("/guides"), changeFrequency: "monthly", priority: 0.6 },
+    ...guides.map((g) => ({ url: url(`/guides/${g.slug}`), lastModified: new Date(g.published), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...collections.map((c) => ({ url: url(`/collections/${c.slug}`), lastModified: latestModified(collectionProducts(cat, c.slug)), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...occasions.map((c) => ({ url: url(`/occasions/${c.slug}`), lastModified: latestModified(collectionProducts(cat, c.slug)), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...cat.activeCategories().map((c) => ({ url: url(`/product-category/${encodeURIComponent(c.slug)}`), lastModified: latestModified(cat.inCategories([c.slug])), changeFrequency: "weekly" as const, priority: 0.6 })),
