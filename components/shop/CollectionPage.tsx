@@ -6,7 +6,7 @@ import { collectionProducts, coverProduct, type Collection } from "@/lib/collect
 import { buildFilterGroups } from "@/lib/filters";
 import { site } from "@/lib/site";
 import { jsonLd as ldJson } from "@/lib/seo";
-import { collectionAbout } from "@/lib/content";
+import { collectionAbout, getGuide, guidesFor, type Guide } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 /** Shared layout for collection and occasion landing pages. */
@@ -26,6 +26,7 @@ export default function CollectionPage({ catalog: cat, collection, crumbs, sibli
       itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/product/${encodeURIComponent(p.slug)}`, name: p.name })),
     },
   };
+  const related = (guidesFor[collection.slug] ?? []).map(getGuide).filter((g): g is Guide => !!g);
   const titleWords = collection.title.split(" ");
   const head = titleWords.slice(0, Math.ceil(titleWords.length / 2)).join(" ");
   const tail = titleWords.slice(Math.ceil(titleWords.length / 2)).join(" ");
@@ -60,6 +61,24 @@ export default function CollectionPage({ catalog: cat, collection, crumbs, sibli
       <section className="container-site pb-28">
         <ProductBrowser products={list.map((p) => cat.toCard(p))} groups={groups} showFilters={groups.length > 0} />
       </section>
+      {related.length > 0 && (
+        <section className="container-site pb-24" aria-labelledby="collection-guides">
+          <h2 id="collection-guides" className="label">Gift guide{related.length > 1 ? "s" : ""}</h2>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {related.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guides/${g.slug}`} className="group flex h-full flex-col justify-between gap-4 rounded-[2px] border border-ink/15 p-6 transition-colors hover:border-ink/40">
+                  <span>
+                    <span className="block font-display text-xl leading-snug group-hover:text-stamp">{g.title}</span>
+                    <span className="mt-2 block text-sm leading-relaxed text-ink-soft">{g.description}</span>
+                  </span>
+                  <span className="text-sm font-medium text-stamp">Read the guide &rarr;</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {collectionAbout[collection.slug] && (
         <section className="border-t border-ink/10 bg-paper-deep/50 py-20 lg:py-24" aria-labelledby="about-collection">
           <div className="container-site grid gap-8 lg:grid-cols-12">

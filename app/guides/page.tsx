@@ -8,8 +8,8 @@ import { pageMeta } from "@/lib/seo";
 import { getCatalog } from "@/lib/woo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Gift guides — ideas for Nikkah, Eid & Mother’s Day",
-  description: "Gift ideas from Shahpara: personalised Nikkah and wedding gifts, Eidi and Eid gift boxes, and Mother’s Day gifts — all handmade in Lahore.",
+  title: "Gift guides — personalised gift ideas for every occasion",
+  description: "Gift ideas from Shahpara for Nikkah, Eid, Ramadan, birthdays, Mother’s and Father’s Day — Eidi envelopes, handmade cards and calligraphy gifts, made in Lahore.",
   path: "/guides",
 });
 
