@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
   if (!allowIndexing) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     // Private or per-visitor pages, and the order/webhook endpoints. Product and listing pages stay open.
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/cart", "/checkout", "/wishlist"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/cart", "/checkout", "/wishlist"] }],
     sitemap: `${site.url}/sitemap.xml`,
   };
 }

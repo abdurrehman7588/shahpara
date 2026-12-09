@@ -9,6 +9,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import Toaster from "@/components/layout/Toaster";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import HideOnAdmin from "@/components/layout/HideOnAdmin";
 import { getMenuData } from "@/lib/navigation";
 import { getCatalog } from "@/lib/woo";
 import { allowIndexing, site } from "@/lib/site";
@@ -82,15 +83,21 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <a href="#main" className="sr-only z-[200] rounded-full bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
             Skip to content
           </a>
-          <SmoothScroll />
-          <Header menu={menu} />
+          <HideOnAdmin>
+            <SmoothScroll />
+            <Header menu={menu} />
+          </HideOnAdmin>
           <main id="main">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <Toaster />
-          <WhatsAppButton />
+          <HideOnAdmin>
+            <Footer />
+            <CartDrawer />
+            <Toaster />
+            <WhatsAppButton />
+          </HideOnAdmin>
         </StoreProvider>
-        <GoogleAnalytics />
+        <HideOnAdmin>
+          <GoogleAnalytics />
+        </HideOnAdmin>
       </body>
     </html>
   );
